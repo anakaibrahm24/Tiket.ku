@@ -77,6 +77,7 @@ supabase/
 
 - **Kontrol versi:** jangan langsung `git add`/`git commit`. Jangan pernah commit tanpa persetujuan pengguna. Biarkan pengguna meninjau perubahan kode terlebih dahulu.
 - **Standar DevOps untuk commit:** gunakan Conventional Commits `type(scope): deskripsi`. Type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, `revert`; scope opsional; deskripsi imperatif Bahasa Inggris, huruf kecil, tanpa titik akhir. Contoh: `docs(agents): regroup agent rules`.
+- **Bahasa & standar commit:** deskripsi commit wajib Bahasa Inggris dan mengikuti standar Conventional Commits (DevOps). Jangan gunakan Bahasa Indonesia pada pesan commit.
 - Perlakukan perubahan yang tidak dibuat agen pada sesi ini sebagai perubahan pengguna; jangan revert atau timpa ke versi agen. Jika ragu, tanyakan apakah perubahan itu dari pengguna.
 - **Branch per progress:** setiap progress/fitur/perbaikan harus dikerjakan di branch baru yang namanya sesuai progress (mis. `feat/<nama-fitur>`, `fix/<nama-bug>`). Jangan commit langsung ke `main`/`master`.
 - **Scope task:** jangan keluar dari scope task. Jika ada yang membingungkan, interview pengguna sebelum bertindak.
@@ -103,6 +104,7 @@ supabase/
 - Plan dipecah menjadi task kecil yang bisa diverifikasi.
 - Setiap task yang selesai dan lulus verifikasi dibuat commit terpisah (satu task = satu commit). Jangan gabungkan beberapa task dalam satu commit.
 - Setelah task selesai, centang checklist task di plan (`- [ ]` → `- [x]`).
+- **Centang per task:** setelah implementasi per task selesai dan lulus verifikasi, update checklist masing-masing task di file plan sebelum membuat commit.
 - Plan selalu mencerminkan progress aktual.
 - **Plan progress atas permintaan pengguna:** saat pengguna meminta membuat plan progress, buat plan dengan format superpowers terlebih dahulu, lalu minta persetujuan pengguna sebelum eksekusi. Jangan implementasi sebelum ACC.
 - **Header branch wajib:** setiap file plan harus memiliki header branch yang akan digunakan, mis. `Branch: feat/<nama-progress>`.
