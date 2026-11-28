@@ -165,7 +165,7 @@ const EventsPage = () => {
               type="search"
               aria-label="Cari acara atau venue GBK"
               placeholder="Cari pertandingan, konser, atau venue GBK..."
-              defaultValue={searchQuery}
+              value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full border-0 bg-transparent px-3 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0"
             />
