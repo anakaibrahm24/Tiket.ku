@@ -1,7 +1,7 @@
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 
 import HomePage from "./features/home/page/Home";
-import Matches from "./features/matches/page/Matches";
+import EventsPage from "./features/events/page/EventsPage";
 import LoginPage from "./features/auth/page/LoginPage";
 import SignupPage from "./features/auth/page/SignupPage";
 import AuthCallbackPage from "./features/auth/page/AuthCallbackPage";
@@ -13,7 +13,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/matchs" element={<Matches />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />

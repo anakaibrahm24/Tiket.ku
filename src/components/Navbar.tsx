@@ -27,7 +27,7 @@ export const Navbar = ({ user }: NavbarProps) => {
       <div className="hidden items-center gap-6 md:flex">
         <button
           type="button"
-          onClick={() => navigate("/matchs")}
+          onClick={() => navigate("/events")}
           className="font-label text-label-lg text-ink-700 transition-colors hover:text-brand-blue"
         >
           Jadwal
@@ -46,7 +46,7 @@ export const Navbar = ({ user }: NavbarProps) => {
             type="button"
             label="Jadwal"
             variant="primary"
-            onClick={() => navigate("/matchs")}
+            onClick={() => navigate("/events")}
           />
         ) : (
           <>

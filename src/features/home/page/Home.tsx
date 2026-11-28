@@ -64,11 +64,11 @@ const HomePage = () => {
       navigate("/login");
       return;
     }
-    navigate("/matchs");
+    navigate("/events");
   };
 
   const handleLihatJadwal = () => {
-    navigate("/matchs");
+    navigate("/events");
   };
 
   const scrollTo = (id: string) => {
