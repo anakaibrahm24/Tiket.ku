@@ -1,70 +1,189 @@
-import { Button } from "./Button";
+import { useEffect, useRef, useState } from "react";
+
 import { useNavigate } from "react-router-dom";
 
 interface NavbarProps {
-  user: boolean;
+  user?: boolean;
+  userName?: string;
+  userEmail?: string;
 }
 
-export const Navbar = ({ user }: NavbarProps) => {
+const initialsFrom = (name: string): string => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "IN";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email@domain.com" }: NavbarProps) => {
   const navigate = useNavigate();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isProfileOpen) return;
+    const handler = (event: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [isProfileOpen]);
+
+  const initials = initialsFrom(userName);
 
   return (
-    <nav className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line-soft bg-surface-white/95 px-6 py-4 backdrop-blur lg:px-8">
+    <nav className="sticky top-0 z-50 flex h-20 w-full items-center justify-between gap-6 border-b border-light-outline-variant bg-light-surface px-6 lg:px-8">
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="flex items-center gap-2.5 text-ink-900"
+        className="inline-flex shrink-0 items-center gap-2.5 text-light-on-surface"
         aria-label="Beranda Tiket.ku"
       >
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-brand-blue text-surface-white">
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-blue text-light-on-primary">
+          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
             confirmation_number
           </span>
         </span>
-        <span className="font-display text-title-md">Tiket.ku</span>
+        <span className="font-display text-title-lg">Tiket.ku</span>
       </button>
 
-      <div className="hidden items-center gap-6 md:flex">
+      <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
         <button
           type="button"
           onClick={() => navigate("/events")}
-          className="font-label text-label-lg text-ink-700 transition-colors hover:text-brand-blue"
+          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep"
         >
           Jadwal
         </button>
-        <a href="#" className="font-label text-label-lg text-ink-700 transition-colors hover:text-brand-blue">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface"
+        >
           Tentang
-        </a>
-        <a href="#" className="font-label text-label-lg text-ink-700 transition-colors hover:text-brand-blue">
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface"
+        >
           Bantuan
-        </a>
-      </div>
+        </button>
+      </nav>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3">
         {user ? (
-          <Button
-            type="button"
-            label="Jadwal"
-            variant="primary"
-            onClick={() => navigate("/events")}
-          />
+          <>
+            <button
+              type="button"
+              onClick={() => navigate("/events")}
+              className="hidden items-center gap-2 rounded-lg bg-brand-tint px-4 py-2.5 font-label text-label-lg text-brand-deep transition-colors hover:bg-brand-sky/60 sm:inline-flex"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                qr_code_2
+              </span>
+              <span>Aksi Cepat</span>
+            </button>
+
+            <button
+              type="button"
+              aria-label="Notifikasi"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                notifications
+              </span>
+              <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-brand-blue" />
+            </button>
+
+            <div ref={profileRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={isProfileOpen}
+                aria-haspopup="menu"
+                onClick={() => setIsProfileOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-light-inverse-surface font-label text-label-md text-light-inverse-on-surface">
+                  {initials}
+                </span>
+                <span className="hidden font-label text-label-lg text-light-on-surface sm:inline">
+                  {userName}
+                </span>
+                <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                  expand_more
+                </span>
+              </button>
+
+              {isProfileOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-2 shadow-lg"
+                >
+                  <div className="mb-1 border-b border-light-outline-variant px-3 py-2">
+                    <p className="font-title text-title-md text-light-on-surface">{userName}</p>
+                    <p className="font-body text-body-md text-light-outline">{userEmail}</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface"
+                  >
+                    <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                      receipt_long
+                    </span>
+                    <span>Riwayat Pemesanan</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface"
+                  >
+                    <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                      qr_code_2
+                    </span>
+                    <span>Tiket Saya</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="mt-1 flex w-full items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      logout
+                    </span>
+                    <span>Keluar</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </>
         ) : (
           <>
-            <Button
+            <button
               type="button"
-              label="Masuk"
-              variant="secondary"
               onClick={() => navigate("/login")}
-            />
-            <Button
+              className="inline-flex items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2.5 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface-container-high"
+            >
+              Masuk
+            </button>
+            <button
               type="button"
-              label="Daftar"
-              variant="primary"
               onClick={() => navigate("/signup")}
-            />
+              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-brand-deep"
+            >
+              Daftar
+            </button>
           </>
         )}
       </div>
     </nav>
   );
 };
+
+export default Navbar;
