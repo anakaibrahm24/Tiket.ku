@@ -278,11 +278,21 @@ const EventsPage = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredEvents.map((event) => (
+            {filteredEvents.map((event) => {
+              const status = statusFor(event);
+              return (
               <article
                 key={event.id}
+                role="button"
+                tabIndex={0}
                 className="flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm transition-colors duration-state-change ease-state-change hover:border-brand-blue"
                 onClick={() => openDrawer(event)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openDrawer(event);
+                  }
+                }}
               >
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden bg-light-surface-container">
@@ -304,14 +314,14 @@ const EventsPage = () => {
                     </span>
                     <span
                       className={`absolute right-3 top-3 rounded-full px-3 py-1 font-label text-label-md ${
-                        statusFor(event) === "Hampir Habis"
+                        status === "Hampir Habis"
                           ? "bg-danger text-light-on-primary"
-                          : statusFor(event) === "Habis"
+                          : status === "Habis"
                             ? "bg-light-surface-container text-light-on-surface-variant"
                             : "bg-brand-tint text-brand-deep"
                       }`}
                     >
-                      {statusFor(event)}
+                      {status}
                     </span>
                   </div>
 
@@ -352,7 +362,8 @@ const EventsPage = () => {
                   />
                 </footer>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
@@ -362,6 +373,52 @@ const EventsPage = () => {
         title={selectedEvent?.title ?? "Detail Acara"}
         onClose={closeDrawer}
         className="max-w-lg"
+        footer={
+          <div className="flex items-center justify-between gap-4 border-t border-light-outline-variant bg-light-surface px-5 py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest">
+                <button
+                  type="button"
+                  aria-label="Kurangi jumlah tiket"
+                  onClick={() => changeQty(-1)}
+                  className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    remove
+                  </span>
+                </button>
+                <span className="flex w-8 items-center justify-center font-mono text-mono-md tabular-nums">
+                  {ticketQty}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Tambah jumlah tiket"
+                  onClick={() => changeQty(1)}
+                  className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    add
+                  </span>
+                </button>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-label text-label-md text-light-outline">
+                  Total Bayar
+                </span>
+                <span className="font-mono text-mono-md tabular-nums text-light-on-surface">
+                  {formatRupiah(total)}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              label="Pesan Sekarang"
+              variant="primary"
+              onClick={confirmBooking}
+            />
+          </div>
+        }
       >
         {selectedEvent ? (
           <div className="flex flex-col gap-6">
@@ -472,51 +529,6 @@ const EventsPage = () => {
             ) : null}
           </div>
         ) : null}
-
-        <div className="flex items-center justify-between gap-4 border-t border-light-outline-variant bg-light-surface px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest">
-              <button
-                type="button"
-                aria-label="Kurangi jumlah tiket"
-                onClick={() => changeQty(-1)}
-                className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  remove
-                </span>
-              </button>
-              <span className="flex w-8 items-center justify-center font-mono text-mono-md tabular-nums">
-                {ticketQty}
-              </span>
-              <button
-                type="button"
-                aria-label="Tambah jumlah tiket"
-                onClick={() => changeQty(1)}
-                className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  add
-                </span>
-              </button>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-label text-label-md text-light-outline">
-                Total Bayar
-              </span>
-              <span className="font-mono text-mono-md tabular-nums text-light-on-surface">
-                {formatRupiah(total)}
-              </span>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            label="Pesan Sekarang"
-            variant="primary"
-            onClick={confirmBooking}
-          />
-        </div>
       </Drawer>
     </main>
   );
