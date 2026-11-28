@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
-import Drawer from "@/components/Drawer";
-import Stepper from "@/components/Stepper";
 import { getEvents } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -39,6 +39,7 @@ const statusFor = (event: EventRecord): string => {
 };
 
 const EventsPage = () => {
+  const navigate = useNavigate();
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,12 +47,6 @@ const EventsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("Semua");
   const [activeVenue, setActiveVenue] = useState("Semua");
-
-  const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
-  const [selectedTierIndex, setSelectedTierIndex] = useState(0);
-  const [ticketQty, setTicketQty] = useState(1);
-  const [isConfirmed, setIsConfirmed] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const reload = async () => {
     setIsLoading(true);
@@ -85,35 +80,8 @@ const EventsPage = () => {
     return matchCategory && matchVenue && matchQuery;
   });
 
-  const openDrawer = (event: EventRecord) => {
-    setSelectedEvent(event);
-    setSelectedTierIndex(0);
-    setTicketQty(1);
-    setIsConfirmed(false);
-    setIsDrawerOpen(true);
-  };
-
-  const closeDrawer = () => {
-    setIsDrawerOpen(false);
-  };
-
-  const sortedTiers = selectedEvent
-    ? [...selectedEvent.categories].sort((a, b) => a.price - b.price)
-    : [];
-
-  const selectedTier = sortedTiers[selectedTierIndex];
-  const total = selectedTier ? selectedTier.price * ticketQty : 0;
-
-  const changeQty = (delta: number) => {
-    const next = ticketQty + delta;
-    if (next < 1 || next > 4) return;
-    setTicketQty(next);
-    setIsConfirmed(false);
-  };
-
-  const confirmBooking = () => {
-    if (!selectedEvent || !selectedTier) return;
-    setIsConfirmed(true);
+  const openDetail = (event: EventRecord) => {
+    navigate(`/events/${event.id}`);
   };
 
   const resetFilters = () => {
@@ -286,11 +254,11 @@ const EventsPage = () => {
                 role="button"
                 tabIndex={0}
                 className="flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm transition-colors duration-state-change ease-state-change hover:border-brand-blue"
-                onClick={() => openDrawer(event)}
+                onClick={() => openDetail(event)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    openDrawer(event);
+                    openDetail(event);
                   }
                 }}
               >
@@ -357,7 +325,7 @@ const EventsPage = () => {
                     size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
-                      openDrawer(event);
+                      openDetail(event);
                     }}
                   />
                 </footer>
@@ -368,168 +336,7 @@ const EventsPage = () => {
         )}
       </section>
 
-      <Drawer
-        open={isDrawerOpen}
-        title={selectedEvent?.title ?? "Detail Acara"}
-        onClose={closeDrawer}
-        className="max-w-lg"
-        footer={
-          <div className="flex items-center justify-between gap-4 border-t border-light-outline-variant bg-light-surface px-5 py-4">
-            <div className="flex items-center gap-3">
-              <div className="flex overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest">
-                <button
-                  type="button"
-                  aria-label="Kurangi jumlah tiket"
-                  onClick={() => changeQty(-1)}
-                  className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    remove
-                  </span>
-                </button>
-                <span className="flex w-8 items-center justify-center font-mono text-mono-md tabular-nums">
-                  {ticketQty}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Tambah jumlah tiket"
-                  onClick={() => changeQty(1)}
-                  className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    add
-                  </span>
-                </button>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-label text-label-md text-light-outline">
-                  Total Bayar
-                </span>
-                <span className="font-mono text-mono-md tabular-nums text-light-on-surface">
-                  {formatRupiah(total)}
-                </span>
-              </div>
-            </div>
 
-            <Button
-              type="button"
-              label="Pesan Sekarang"
-              variant="primary"
-              onClick={confirmBooking}
-            />
-          </div>
-        }
-      >
-        {selectedEvent ? (
-          <div className="flex flex-col gap-6">
-            <div className="aspect-[16/9] overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container">
-              {selectedEvent.imageUrl ? (
-                <img
-                  src={selectedEvent.imageUrl}
-                  alt={selectedEvent.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-light-surface-container">
-                  <span className="material-symbols-outlined text-4xl text-light-outline">
-                    image
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <p className="font-label text-label-md tabular-nums text-brand-blue">
-                {formatDate(selectedEvent)}
-              </p>
-              <h2 className="font-title text-headline-md text-balance text-light-on-surface">
-                {selectedEvent.title}
-              </h2>
-              <p className="flex items-center gap-1.5 font-body text-body-md text-light-on-surface-variant">
-                <span className="material-symbols-outlined text-body-lg text-light-outline" aria-hidden="true">
-                  location_on
-                </span>
-                <span>{selectedEvent.venue}</span>
-              </p>
-              {selectedEvent.description ? (
-                <p className="pt-1 font-body text-body-md text-light-on-surface-variant">
-                  {selectedEvent.description}
-                </p>
-              ) : null}
-            </div>
-
-            <Stepper
-              steps={["Kategori", "Jumlah", "Konfirmasi", "Selesai"]}
-              activeIndex={isConfirmed ? 2 : 1}
-            />
-
-            <div className="flex flex-col gap-3 border-t border-light-outline-variant pt-5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-title text-title-md text-light-on-surface">
-                  Pilih Kategori Kursi
-                </h3>
-                <span className="font-label text-label-md text-light-outline">
-                  Maks. 4 tiket/transaksi
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                {sortedTiers.map((tier, idx) => {
-                  const active = idx === selectedTierIndex;
-                  return (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedTierIndex(idx);
-                        setIsConfirmed(false);
-                      }}
-                      className={`flex w-full items-center justify-between gap-4 rounded-lg border p-4 text-left transition-colors duration-state-change ease-state-change cursor-pointer ${
-                        active
-                          ? "border-brand-blue bg-brand-tint/40"
-                          : "border-light-outline-variant bg-light-surface-container-lowest hover:border-light-on-surface"
-                      }`}
-                    >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-label text-label-lg text-light-on-surface">
-                          {tier.name}
-                        </span>
-                        <span className="font-body text-body-md text-light-on-surface-variant">
-                          Sisa {tier.remaining} kursi
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end">
-                        <span className="font-mono text-mono-md tabular-nums text-brand-blue">
-                          {formatRupiah(tier.price)}
-                        </span>
-                        <span className="font-mono text-mono-sm tabular-nums text-light-outline">
-                          Sisa {tier.remaining}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {isConfirmed ? (
-              <div className="flex items-start gap-3 rounded-lg border border-brand-sky bg-brand-tint p-4 text-brand-deep">
-                <span className="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">
-                  check_circle
-                </span>
-                <div className="flex flex-col gap-1">
-                  <p className="font-label text-label-lg">Tiket berhasil dikunci!</p>
-                  <p className="font-body text-body-md">
-                    {ticketQty}x tiket {selectedTier?.name} untuk{" "}
-                    {selectedEvent.title} ({formatRupiah(total)}) siap
-                    dilanjutkan ke pembayaran.
-                  </p>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </Drawer>
     </main>
   );
 };
