@@ -21,7 +21,7 @@ import {
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/matchs";
+  const from = (location.state as { from?: string } | null)?.from ?? "/events";
   const { isLoggedIn, isLoading } = useSession();
   const [alert, setAlert] = useState<{
     variant: "info" | "danger" | "success" | "warning" | "dark";
@@ -57,7 +57,7 @@ const LoginPage = () => {
   const handleGoogle = async () => {
     setIsGoogleLoading(true);
     setStatusMessage(
-      "Menghubungkan ke akun Google Anda untuk akses Tiket.ku...",
+      "Menghubungkan ke akun Google Anda untuk akses Tiket.ku…",
     );
     const { error } = await signInWithGoogle();
     if (error) {
@@ -145,7 +145,7 @@ const LoginPage = () => {
               </svg>
             )}
             <span className="font-label text-label-lg">
-              {isGoogleLoading ? "Memproses..." : "Masuk dengan Google"}
+              {isGoogleLoading ? "Memproses…" : "Masuk dengan Google"}
             </span>
           </Button>
 

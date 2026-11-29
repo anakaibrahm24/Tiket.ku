@@ -22,7 +22,7 @@ import {
 const SignupPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/matchs";
+  const from = (location.state as { from?: string } | null)?.from ?? "/events";
   const { isLoggedIn, isLoading } = useSession();
   const [alert, setAlert] = useState<{
     variant: "info" | "danger" | "success" | "warning" | "dark";
@@ -70,7 +70,7 @@ const SignupPage = () => {
 
   const handleGoogle = async () => {
     setIsGoogleLoading(true);
-    setStatusMessage("Menghubungkan ke akun Google Anda untuk pendaftaran Tiket.ku...");
+    setStatusMessage("Menghubungkan ke akun Google Anda untuk pendaftaran Tiket.ku…");
     const { error } = await signInWithGoogle();
     if (error) {
       setAlert({
@@ -137,7 +137,7 @@ const SignupPage = () => {
               </svg>
             )}
             <span className="font-label text-label-lg">
-              {isGoogleLoading ? "Memproses..." : "Daftar dengan Google"}
+              {isGoogleLoading ? "Memproses…" : "Daftar dengan Google"}
             </span>
           </Button>
 
@@ -201,7 +201,6 @@ const SignupPage = () => {
             <label className="inline-flex cursor-pointer select-none items-start gap-2.5 pt-1">
               <input
                 type="checkbox"
-                defaultChecked
                 required
                 className="mt-0.5 h-4 w-4 rounded-sm border-light-outline-variant text-brand-blue focus:ring-brand-blue"
               />
