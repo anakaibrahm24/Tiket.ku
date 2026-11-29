@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
+import Navbar from "@/components/Navbar";
+import { useSession } from "@/hooks/useSession";
 import { getEvents } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -40,6 +42,7 @@ const statusFor = (event: EventRecord): string => {
 
 const EventsPage = () => {
   const navigate = useNavigate();
+  const { isLoggedIn } = useSession();
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +95,7 @@ const EventsPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
+      <Navbar user={isLoggedIn} />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-dark-outline-variant bg-light-inverse-surface">
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16">
@@ -132,7 +136,7 @@ const EventsPage = () => {
               name="q"
               type="search"
               aria-label="Cari acara atau venue GBK"
-              placeholder="Cari pertandingan, konser, atau venue GBK..."
+              placeholder="Cari pertandingan, konser, atau venue GBK…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full border-0 bg-transparent px-3 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0"
@@ -200,7 +204,10 @@ const EventsPage = () => {
               ))}
             </select>
 
-            <span className="rounded-full bg-light-surface-container px-3 py-2 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+            <span
+              aria-live="polite"
+              className="rounded-full bg-light-surface-container px-3 py-2 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"
+            >
               {filteredEvents.length} acara
             </span>
           </div>
@@ -268,6 +275,8 @@ const EventsPage = () => {
                       <img
                         src={event.imageUrl}
                         alt={event.title}
+                        width={640}
+                        height={400}
                         className="h-full w-full object-cover"
                       />
                     ) : (

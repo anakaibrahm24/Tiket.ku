@@ -190,7 +190,13 @@ const EventDetailPage = () => {
             <article className="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
               <div className="relative aspect-[16/9] overflow-hidden bg-light-surface-container">
                 {event.imageUrl ? (
-                  <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
+                  <img
+                    src={event.imageUrl}
+                    alt={event.title}
+                    width={1280}
+                    height={720}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-light-surface-container">
                     <span className="material-symbols-outlined text-4xl text-light-outline">image</span>

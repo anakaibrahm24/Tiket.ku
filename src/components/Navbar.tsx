@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
+import { signOut } from "@/features/auth/service/authService";
+
 interface NavbarProps {
   user?: boolean;
   userName?: string;
@@ -15,23 +17,43 @@ const initialsFrom = (name: string): string => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email@domain.com" }: NavbarProps) => {
+export const Navbar = ({
+  user = false,
+  userName = "Pengguna",
+  userEmail = "email@domain.com",
+}: NavbarProps) => {
   const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isProfileOpen) return;
-    const handler = (event: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+    const mouseHandler = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
         setIsProfileOpen(false);
       }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    const keyHandler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsProfileOpen(false);
+    };
+    document.addEventListener("mousedown", mouseHandler);
+    document.addEventListener("keydown", keyHandler);
+    return () => {
+      document.removeEventListener("mousedown", mouseHandler);
+      document.removeEventListener("keydown", keyHandler);
+    };
   }, [isProfileOpen]);
 
   const initials = initialsFrom(userName);
+
+  const handleLogout = async () => {
+    setIsProfileOpen(false);
+    await signOut();
+    navigate("/", { replace: true });
+  };
 
   return (
     <nav className="sticky top-0 z-50 flex h-20 w-full items-center justify-between gap-6 border-b border-light-outline-variant bg-light-surface px-6 lg:px-8">
@@ -39,36 +61,36 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
         type="button"
         onClick={() => navigate("/")}
         className="inline-flex shrink-0 items-center gap-2.5 text-light-on-surface"
-        aria-label="Beranda Tiket.ku"
-      >
+        aria-label="Beranda Tiket.ku">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-blue text-light-on-primary">
-          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+          <span
+            className="material-symbols-outlined text-title-lg"
+            aria-hidden="true">
             confirmation_number
           </span>
         </span>
         <span className="font-display text-title-lg">Tiket.ku</span>
       </button>
 
-      <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
+      <nav
+        aria-label="Navigasi utama"
+        className="hidden items-center gap-8 md:flex">
         <button
           type="button"
           onClick={() => navigate("/events")}
-          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep"
-        >
+          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep">
           Jadwal
         </button>
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface"
-        >
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
           Tentang
         </button>
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface"
-        >
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
           Bantuan
         </button>
       </nav>
@@ -76,7 +98,7 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
       <div className="flex shrink-0 items-center gap-3">
         {user ? (
           <>
-            <button
+            {/* <button
               type="button"
               onClick={() => navigate("/events")}
               className="hidden items-center gap-2 rounded-lg bg-brand-tint px-4 py-2.5 font-label text-label-lg text-brand-deep transition-colors hover:bg-brand-sky/60 sm:inline-flex"
@@ -85,14 +107,15 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
                 qr_code_2
               </span>
               <span>Aksi Cepat</span>
-            </button>
+            </button> */}
 
             <button
               type="button"
               aria-label="Notifikasi"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high"
-            >
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high">
+              <span
+                className="material-symbols-outlined text-title-lg"
+                aria-hidden="true">
                 notifications
               </span>
               <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-brand-blue" />
@@ -104,15 +127,16 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
                 aria-expanded={isProfileOpen}
                 aria-haspopup="menu"
                 onClick={() => setIsProfileOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low"
-              >
+                className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-light-inverse-surface font-label text-label-md text-light-inverse-on-surface">
                   {initials}
                 </span>
                 <span className="hidden font-label text-label-lg text-light-on-surface sm:inline">
                   {userName}
                 </span>
-                <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-title-md text-light-outline"
+                  aria-hidden="true">
                   expand_more
                 </span>
               </button>
@@ -120,19 +144,23 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
               {isProfileOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-2 shadow-lg"
-                >
+                  className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-2 shadow-lg">
                   <div className="mb-1 border-b border-light-outline-variant px-3 py-2">
-                    <p className="font-title text-title-md text-light-on-surface">{userName}</p>
-                    <p className="font-body text-body-md text-light-outline">{userEmail}</p>
+                    <p className="font-title text-title-md text-light-on-surface">
+                      {userName}
+                    </p>
+                    <p className="font-body text-body-md text-light-outline">
+                      {userEmail}
+                    </p>
                   </div>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => setIsProfileOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface"
-                  >
-                    <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
+                    <span
+                      className="material-symbols-outlined text-title-md text-light-outline"
+                      aria-hidden="true">
                       receipt_long
                     </span>
                     <span>Riwayat Pemesanan</span>
@@ -141,9 +169,10 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
                     type="button"
                     role="menuitem"
                     onClick={() => setIsProfileOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface"
-                  >
-                    <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
+                    <span
+                      className="material-symbols-outlined text-title-md text-light-outline"
+                      aria-hidden="true">
                       qr_code_2
                     </span>
                     <span>Tiket Saya</span>
@@ -151,10 +180,11 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="mt-1 flex w-full items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface"
-                  >
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    onClick={() => void handleLogout()}
+                    className="mt-1 flex w-full items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface">
+                    <span
+                      className="material-symbols-outlined text-title-md"
+                      aria-hidden="true">
                       logout
                     </span>
                     <span>Keluar</span>
@@ -168,15 +198,13 @@ export const Navbar = ({ user = false, userName = "Pengguna", userEmail = "email
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="inline-flex items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2.5 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface-container-high"
-            >
+              className="inline-flex items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2.5 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface-container-high">
               Masuk
             </button>
             <button
               type="button"
               onClick={() => navigate("/signup")}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-brand-deep"
-            >
+              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-brand-deep">
               Daftar
             </button>
           </>
