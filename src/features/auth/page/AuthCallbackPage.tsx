@@ -6,7 +6,7 @@ import { getSession } from "@/features/auth/service/authService";
 const AuthCallbackPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/matchs";
+  const from = (location.state as { from?: string } | null)?.from ?? "/events";
 
   useEffect(() => {
     let mounted = true;
