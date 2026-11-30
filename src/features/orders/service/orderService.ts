@@ -1,5 +1,6 @@
 import { requireUserId } from "@/features/auth/service/authService";
 import type { BuyerInput, OrderItemInput } from "@/features/events/types/event.types";
+import type { OrderItemRecord, OrderRecord } from "@/features/orders/types/order.types";
 import { supabase } from "@/lib/supabase";
 
 interface CreateOrderInput {
@@ -16,6 +17,20 @@ interface CompletePaymentInput {
 interface CreateOrderResult {
   order_id: string;
   total_amount: number;
+}
+
+interface OrderRow {
+  id: string;
+  event_id: string;
+  buyer_name: string;
+  buyer_email: string;
+  identity_number: string;
+  gender: OrderRecord["gender"];
+  items: OrderItemRecord[];
+  total_amount: number;
+  status: OrderRecord["status"];
+  payment_method: OrderRecord["paymentMethod"];
+  created_at: string;
 }
 
 export const createOrder = async ({
@@ -51,4 +66,32 @@ export const completePayment = async ({
 
   if (error) throw error;
   return { ticketId: data as string };
+};
+
+export const getOrderById = async (orderId: string): Promise<OrderRecord | null> => {
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      "id, event_id, buyer_name, buyer_email, identity_number, gender, items, total_amount, status, payment_method, created_at",
+    )
+    .eq("id", orderId)
+    .single();
+
+  if (error?.code === "PGRST116") return null;
+  if (error) throw error;
+
+  const row = data as OrderRow;
+  return {
+    id: row.id,
+    eventId: row.event_id,
+    buyerName: row.buyer_name,
+    buyerEmail: row.buyer_email,
+    identityNumber: row.identity_number,
+    gender: row.gender,
+    items: row.items,
+    totalAmount: row.total_amount,
+    status: row.status,
+    paymentMethod: row.payment_method,
+    createdAt: row.created_at,
+  };
 };
