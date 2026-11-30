@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import Button from "@/components/Button";
+import LoadingState from "@/components/LoadingState";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { getOrderById } from "@/features/orders/service/orderService";
@@ -70,7 +71,7 @@ const TicketPage = () => {
   }, [orderId]);
 
   if (isLoading) {
-    return <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">Memuat e-ticket…</main>;
+    return <LoadingState message="Memuat e-ticket..." />;
   }
 
   if (error || !view) {
