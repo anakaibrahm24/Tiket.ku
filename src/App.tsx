@@ -8,6 +8,7 @@ import SignupPage from "./features/auth/page/SignupPage";
 import AuthCallbackPage from "./features/auth/page/AuthCallbackPage";
 import CheckoutPage from "./features/checkout/page/CheckoutPage";
 import TicketPage from "./features/tickets/page/TicketPage";
+import OrderHistoryPage from "./features/orders/page/OrderHistoryPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/events/:eventId" element={<EventDetailPage />} />
         <Route path="/events/:eventId/checkout" element={<CheckoutPage />} />
         <Route path="/orders/:orderId/ticket" element={<TicketPage />} />
+        <Route path="/orders" element={<OrderHistoryPage />} />
         <Route path="/matchs" element={<Navigate to="/events" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />

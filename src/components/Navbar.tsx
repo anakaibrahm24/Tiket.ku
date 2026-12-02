@@ -156,7 +156,10 @@ export const Navbar = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => setIsProfileOpen(false)}
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      navigate("/orders");
+                    }}
                     className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
                     <span
                       className="material-symbols-outlined text-title-md text-light-outline"
