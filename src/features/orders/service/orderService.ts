@@ -33,6 +33,20 @@ interface OrderRow {
   created_at: string;
 }
 
+const mapOrder = (row: OrderRow): OrderRecord => ({
+  id: row.id,
+  eventId: row.event_id,
+  buyerName: row.buyer_name,
+  buyerEmail: row.buyer_email,
+  identityNumber: row.identity_number,
+  gender: row.gender,
+  items: row.items,
+  totalAmount: row.total_amount,
+  status: row.status,
+  paymentMethod: row.payment_method,
+  createdAt: row.created_at,
+});
+
 export const createOrder = async ({
   eventId,
   items,
@@ -80,18 +94,20 @@ export const getOrderById = async (orderId: string): Promise<OrderRecord | null>
   if (error?.code === "PGRST116") return null;
   if (error) throw error;
 
-  const row = data as OrderRow;
-  return {
-    id: row.id,
-    eventId: row.event_id,
-    buyerName: row.buyer_name,
-    buyerEmail: row.buyer_email,
-    identityNumber: row.identity_number,
-    gender: row.gender,
-    items: row.items,
-    totalAmount: row.total_amount,
-    status: row.status,
-    paymentMethod: row.payment_method,
-    createdAt: row.created_at,
-  };
+  return mapOrder(data as OrderRow);
+};
+
+export const getOrders = async (): Promise<OrderRecord[]> => {
+  await requireUserId();
+
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      "id, event_id, buyer_name, buyer_email, identity_number, gender, items, total_amount, status, payment_method, created_at",
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data as OrderRow[]).map(mapOrder);
 };

@@ -8,6 +8,13 @@ interface TicketRow {
   issued_at: string;
 }
 
+const mapTicket = (row: TicketRow): OrderTicket => ({
+  id: row.id,
+  orderId: row.order_id,
+  qrCode: row.qr_code,
+  issuedAt: row.issued_at,
+});
+
 export const getTicketByOrderId = async (orderId: string): Promise<OrderTicket | null> => {
   const { data, error } = await supabase
     .from("tickets")
@@ -18,11 +25,18 @@ export const getTicketByOrderId = async (orderId: string): Promise<OrderTicket |
   if (error?.code === "PGRST116") return null;
   if (error) throw error;
 
-  const row = data as TicketRow;
-  return {
-    id: row.id,
-    orderId: row.order_id,
-    qrCode: row.qr_code,
-    issuedAt: row.issued_at,
-  };
+  return mapTicket(data as TicketRow);
+};
+
+export const getTicketsByOrderIds = async (orderIds: string[]): Promise<OrderTicket[]> => {
+  if (orderIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("tickets")
+    .select("id, order_id, qr_code, issued_at")
+    .in("order_id", orderIds);
+
+  if (error) throw error;
+
+  return (data as TicketRow[]).map(mapTicket);
 };
