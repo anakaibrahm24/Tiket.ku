@@ -171,18 +171,6 @@ export const Navbar = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
-                    <span
-                      className="material-symbols-outlined text-title-md text-light-outline"
-                      aria-hidden="true">
-                      qr_code_2
-                    </span>
-                    <span>Tiket Saya</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
                     onClick={() => void handleLogout()}
                     className="mt-1 flex w-full items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface">
                     <span
