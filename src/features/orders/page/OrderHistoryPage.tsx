@@ -45,7 +45,7 @@ const OrderHistoryPage = () => {
             </p>
             <Link
               to="/login"
-              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-blue px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
             >
               Masuk ke Akun
             </Link>
@@ -64,7 +64,7 @@ const OrderHistoryPage = () => {
             <p className="font-body text-body-md text-danger">{error}</p>
             <Link
               to="/events"
-              className="font-label text-label-lg text-brand-deep transition-colors hover:text-brand-blue"
+              className="cursor-pointer font-label text-label-lg text-brand-deep transition-colors hover:text-brand-blue"
             >
               Kembali ke Katalog
             </Link>

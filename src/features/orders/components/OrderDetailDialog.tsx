@@ -59,7 +59,7 @@ export const OrderDetailDialog = ({ item, onClose }: OrderDetailDialogProps) => 
               type="button"
               onClick={onClose}
               aria-label="Tutup rincian pesanan"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface transition-colors hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface transition-colors hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
             >
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                 close

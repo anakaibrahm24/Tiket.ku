@@ -26,7 +26,7 @@ export const Drawer = ({ open, title, children, footer, onClose, className = "" 
           <button
             type="button"
             onClick={onClose}
-            className="text-ink-500 hover:text-ink-900"
+            className="cursor-pointer text-ink-500 hover:text-ink-900"
             aria-label="Tutup"
           >
             <span className="material-symbols-outlined">close</span>

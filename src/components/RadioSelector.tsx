@@ -29,7 +29,7 @@ export const RadioSelector = ({
             type="button"
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+              "flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-colors",
               active
                 ? "border-brand-blue bg-brand-tint"
                 : "border-line-soft bg-surface-white hover:border-brand-blue"

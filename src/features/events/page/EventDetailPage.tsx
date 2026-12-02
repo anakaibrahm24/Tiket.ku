@@ -161,7 +161,7 @@ const EventDetailPage = () => {
           <button
             type="button"
             onClick={() => navigate("/events")}
-            className="inline-flex w-fit items-center gap-1.5 font-label text-label-lg text-brand-blue hover:text-brand-deep"
+            className="inline-flex w-fit cursor-pointer items-center gap-1.5 font-label text-label-lg text-brand-blue hover:text-brand-deep"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               arrow_back
@@ -169,7 +169,7 @@ const EventDetailPage = () => {
             Kembali ke Katalog GBK
           </button>
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-body text-body-md text-light-on-surface-variant">
-            <button type="button" onClick={() => navigate("/events")} className="hover:text-light-on-surface">
+            <button type="button" onClick={() => navigate("/events")} className="cursor-pointer hover:text-light-on-surface">
               Katalog GBK
             </button>
             <span aria-hidden="true">/</span>
@@ -352,7 +352,7 @@ const EventDetailPage = () => {
                       aria-label="Kurangi jumlah tiket"
                       disabled={qty <= 1}
                       onClick={() => changeQty(-1)}
-                      className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         remove
@@ -366,7 +366,7 @@ const EventDetailPage = () => {
                       aria-label="Tambah jumlah tiket"
                       disabled={qty >= 4}
                       onClick={() => changeQty(1)}
-                      className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         add

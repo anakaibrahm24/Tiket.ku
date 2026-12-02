@@ -141,7 +141,7 @@ const CheckoutPage = () => {
           <p className="font-body text-body-md text-danger">{loadError ?? "Data tiket tidak tersedia."}</p>
           <Link
             to="/events"
-            className="font-label text-label-lg text-brand-deep hover:text-brand-blue"
+            className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue"
           >
             Kembali ke Katalog
           </Link>
@@ -158,7 +158,7 @@ const CheckoutPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to={`/events/${eventId}`}
-            className="font-label text-label-lg text-brand-deep hover:text-brand-blue"
+            className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue"
           >
             ← Kembali ke Detail Acara
           </Link>

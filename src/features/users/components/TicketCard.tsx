@@ -39,7 +39,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
       <div className="flex flex-col items-end space-y-2">
         <div className="flex items-center border border-gray-300 rounded-md overflow-hidden select-none">
           <button
-            className="px-3 py-1 text-gray-700 font-semibold hover:bg-gray-100"
+            className="cursor-pointer px-3 py-1 text-gray-700 font-semibold hover:bg-gray-100"
             onClick={handleDecrease}
             type="button"
           >
@@ -47,7 +47,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
           </button>
           <span className="px-4 py-1 font-semibold text-gray-900">{count}</span>
           <button
-            className="px-3 py-1 text-gray-700 font-semibold hover:bg-gray-100"
+            className="cursor-pointer px-3 py-1 text-gray-700 font-semibold hover:bg-gray-100"
             onClick={handleIncrease}
             type="button"
           >

@@ -7,7 +7,7 @@ export const FooterLinks = () => {
         <a
           key={l}
           href="#"
-          className="text-sm text-ink-600 hover:text-brand-blue"
+          className="cursor-pointer text-sm text-ink-600 hover:text-brand-blue"
         >
           {l}
         </a>

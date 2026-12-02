@@ -79,7 +79,7 @@ const TicketPage = () => {
       <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
         <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
           <p className="font-body text-body-md text-danger">{error ?? "E-ticket tidak tersedia."}</p>
-          <Link to="/events" className="font-label text-label-lg text-brand-deep hover:text-brand-blue">
+          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue">
             Kembali ke Katalog
           </Link>
         </div>
@@ -97,7 +97,7 @@ const TicketPage = () => {
             <span className="font-label text-label-md text-brand-deep">E-Tiket QR</span>
             <h1 className="font-headline text-headline-md">{event.title}</h1>
           </div>
-          <Link to="/events" className="font-label text-label-lg text-brand-deep hover:text-brand-blue">
+          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue">
             Kembali ke Katalog
           </Link>
         </div>

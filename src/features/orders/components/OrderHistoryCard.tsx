@@ -26,7 +26,7 @@ const statusMeta: Record<OrderRecord["status"], { label: string; className: stri
 };
 
 const primaryLinkClass =
-  "inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue";
+  "inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue";
 
 export const OrderHistoryCard = ({ item, onDetail }: OrderHistoryCardProps) => {
   const { order, event } = item;

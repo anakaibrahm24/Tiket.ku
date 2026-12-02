@@ -144,7 +144,7 @@ const EventsPage = () => {
             <button
               type="submit"
               aria-label="Cari acara"
-              className="shrink-0 rounded-md bg-brand-blue px-6 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep"
+              className="shrink-0 cursor-pointer rounded-md bg-brand-blue px-6 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-brand-deep"
             >
               Cari Acara
             </button>

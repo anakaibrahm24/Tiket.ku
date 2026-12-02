@@ -35,7 +35,7 @@ export const InputField = ({
         {isPassword && showForgotPasswordLink ? (
           <Link
             to={props.disabled ? "#" : forgotPasswordPath}
-            className="font-label text-label-md text-brand-deep hover:text-brand-blue"
+            className="cursor-pointer font-label text-label-md text-brand-deep hover:text-brand-blue"
           >
             Lupa kata sandi?
           </Link>
@@ -60,7 +60,7 @@ export const InputField = ({
               props.disabled ? undefined : setShowPassword((prev) => !prev)
             }
             className={cn(
-              "absolute right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-500 hover:text-ink-900",
+              "absolute right-2.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-500 hover:text-ink-900",
               props.disabled && "cursor-not-allowed"
             )}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
