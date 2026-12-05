@@ -213,3 +213,12 @@
 }
 
 .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-block; line-height: 1; }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}

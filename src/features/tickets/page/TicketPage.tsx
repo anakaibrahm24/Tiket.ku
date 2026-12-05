@@ -88,7 +88,7 @@ const TicketPage = () => {
         <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
           <p className="font-body text-body-md text-danger">{error ?? "E-ticket tidak tersedia."}</p>
-          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue">
+          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue print:hidden">
             Kembali ke Katalog
           </Link>
         </div>
@@ -107,7 +107,7 @@ const TicketPage = () => {
             <span className="font-label text-label-md text-brand-deep">E-Tiket QR</span>
             <h1 className="font-headline text-headline-md">{event.title}</h1>
           </div>
-          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue">
+          <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue print:hidden">
             Kembali ke Katalog
           </Link>
         </div>
@@ -170,7 +170,7 @@ const TicketPage = () => {
           <Button
             type="button"
             variant="primary"
-            className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+            className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep print:hidden"
             onClick={() => window.print()}
           >
             Cetak E-Ticket
