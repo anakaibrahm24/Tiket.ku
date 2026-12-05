@@ -4,6 +4,8 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
+import Navbar from "@/components/Navbar";
+import { useSession } from "@/hooks/useSession";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -43,6 +45,8 @@ const zones = [
 const EventDetailPage = () => {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
+
+  const { session, isLoggedIn, displayName } = useSession();
 
   const [event, setEvent] = useState<EventRecord | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -106,6 +110,7 @@ const EventDetailPage = () => {
   if (isLoading) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <section className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16">
           <div className="h-8 w-48 animate-pulse rounded bg-light-surface-container" />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -125,6 +130,7 @@ const EventDetailPage = () => {
   if (error) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <section className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-14 lg:px-16">
           <Alerts variant="danger" desc={error} duration={10000} />
           <Button type="button" label="Coba Lagi" variant="secondary" onClick={() => void reload()} />
@@ -137,6 +143,7 @@ const EventDetailPage = () => {
   if (!event) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <section className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-14 text-center lg:px-16">
           <span className="material-symbols-outlined text-headline-lg text-light-outline" aria-hidden="true">
             event_busy
@@ -155,6 +162,7 @@ const EventDetailPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
+      <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
       <section className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 lg:px-16">
         {/* Back + breadcrumb */}
         <div className="flex flex-col gap-2">

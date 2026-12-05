@@ -2,11 +2,18 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { getSession } from "@/features/auth/service/authService";
+import {
+  clearAuthReturn,
+  readAuthReturn,
+  safeAuthReturn,
+} from "@/features/auth/service/authReturn";
 
 const AuthCallbackPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/events";
+  const from = safeAuthReturn(
+    readAuthReturn() ?? (location.state as { from?: string } | null)?.from,
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -16,6 +23,7 @@ const AuthCallbackPage = () => {
         if (error || !session) {
           navigate("/login", { replace: true });
         } else {
+          clearAuthReturn();
           navigate(from, { replace: true });
         }
       })

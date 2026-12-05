@@ -6,12 +6,14 @@ import LoadingState from "@/components/LoadingState";
 import InputField from "@/components/InputField";
 import { getSession } from "@/features/auth/service/authService";
 import { useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
+import { useSession } from "@/hooks/useSession";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { completePayment, createOrder } from "@/features/orders/service/orderService";
 import PaymentMethods, {
   type CheckoutPaymentMethod,
 } from "@/features/payment/components/PaymentMethods";
+import Navbar from "@/components/Navbar";
 
 const PAYMENT_OPTIONS: Array<{ label: string; value: CheckoutPaymentMethod }> = [
   { label: "QRIS Instan", value: "qris" },
@@ -25,6 +27,7 @@ const formatRupiah = (amount: number) =>
 const CheckoutPage = () => {
   const { eventId = "" } = useParams();
   const [searchParams] = useSearchParams();
+  const { session, isLoggedIn, displayName } = useSession();
   const categoryId = searchParams.get("categoryId") ?? "";
   const qtyParam = Number(searchParams.get("qty"));
   const qty = Number.isInteger(qtyParam) && qtyParam > 0 ? qtyParam : 0;
@@ -131,12 +134,18 @@ const CheckoutPage = () => {
   });
 
   if (isLoading) {
-    return <LoadingState message="Memuat checkout..." />;
+    return (
+      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
+        <LoadingState overlay message="Memuat checkout..." />
+      </main>
+    );
   }
 
   if (loadError || !event || !category) {
     return (
       <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
           <p className="font-body text-body-md text-danger">{loadError ?? "Data tiket tidak tersedia."}</p>
           <Link
@@ -154,6 +163,7 @@ const CheckoutPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
+      <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-10 lg:px-16">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link

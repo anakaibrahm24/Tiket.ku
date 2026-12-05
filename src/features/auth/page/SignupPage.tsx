@@ -18,6 +18,7 @@ import {
   signUpWithEmail,
   signInWithGoogle,
 } from "@/features/auth/service/authService";
+import { rememberAuthReturn } from "@/features/auth/service/authReturn";
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -71,6 +72,7 @@ const SignupPage = () => {
   const handleGoogle = async () => {
     setIsGoogleLoading(true);
     setStatusMessage("Menghubungkan ke akun Google Anda untuk pendaftaran Tiket.ku…");
+    rememberAuthReturn(from);
     const { error } = await signInWithGoogle();
     if (error) {
       setAlert({
