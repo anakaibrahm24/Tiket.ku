@@ -8,11 +8,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/vitest.setup.ts",
     css: true,
-  
-    threads: {
-      // Number of worker threads. Defaults to number of CPUs.
-      // Set to 1 for debugging or single-threaded environments.
-      // amount: 1,
-    },
+    // Use 'forks' pool but with single thread to avoid Windows fork issues
+    pool: "forks",
+    workers: 1,
   },
 });
