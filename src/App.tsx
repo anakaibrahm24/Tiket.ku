@@ -1,5 +1,6 @@
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 
+import RequireAuth from "@/components/RequireAuth";
 import HomePage from "./features/home/page/Home";
 import EventsPage from "./features/events/page/EventsPage";
 import EventDetailPage from "./features/events/page/EventDetailPage";
@@ -17,9 +18,30 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:eventId" element={<EventDetailPage />} />
-        <Route path="/events/:eventId/checkout" element={<CheckoutPage />} />
-        <Route path="/orders/:orderId/ticket" element={<TicketPage />} />
-        <Route path="/orders" element={<OrderHistoryPage />} />
+        <Route
+          path="/events/:eventId/checkout"
+          element={(
+            <RequireAuth>
+              <CheckoutPage />
+            </RequireAuth>
+          )}
+        />
+        <Route
+          path="/orders/:orderId/ticket"
+          element={(
+            <RequireAuth>
+              <TicketPage />
+            </RequireAuth>
+          )}
+        />
+        <Route
+          path="/orders"
+          element={(
+            <RequireAuth>
+              <OrderHistoryPage />
+            </RequireAuth>
+          )}
+        />
         <Route path="/matchs" element={<Navigate to="/events" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
