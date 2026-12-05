@@ -4,12 +4,14 @@ import { Link, useParams } from "react-router-dom";
 
 import Button from "@/components/Button";
 import LoadingState from "@/components/LoadingState";
+import { useSession } from "@/hooks/useSession";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { getOrderById } from "@/features/orders/service/orderService";
 import type { OrderRecord } from "@/features/orders/types/order.types";
 import { getTicketByOrderId } from "@/features/tickets/service/ticketService";
 import type { OrderTicket } from "@/features/events/types/event.types";
+import Navbar from "@/components/Navbar";
 
 interface TicketView {
   order: OrderRecord;
@@ -23,6 +25,7 @@ const formatRupiah = (amount: number) =>
 
 const TicketPage = () => {
   const { orderId = "" } = useParams();
+  const { session, isLoggedIn, displayName } = useSession();
   const [view, setView] = useState<TicketView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,6 +76,7 @@ const TicketPage = () => {
   if (isLoading) {
     return (
       <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <LoadingState overlay message="Memuat e-ticket..." />
       </main>
     );
@@ -81,6 +85,7 @@ const TicketPage = () => {
   if (error || !view) {
     return (
       <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
           <p className="font-body text-body-md text-danger">{error ?? "E-ticket tidak tersedia."}</p>
           <Link to="/events" className="cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue">
@@ -95,6 +100,7 @@ const TicketPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+      <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
