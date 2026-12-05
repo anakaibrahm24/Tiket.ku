@@ -198,10 +198,7 @@ Home (/)
 | F-11 | Responsive mobile | P1 | MVP |
 | F-12 | Logout | P2 | v1.1 |
 | F-13 | Admin dashboard (CRUD acara) | P2 | v1.1 |
-| F-14 | Integrasi payment gateway nyata | P2 | v1.1 |
-| F-15 | Verifikasi QR ticket | P2 | v1.1 |
 | F-16 | Riwayat pembelian user | P3 | v2.0 |
-| F-17 | Notifikasi email tiket | P3 | v2.0 |
 
 ---
 

@@ -1,99 +1,165 @@
-# React + TypeScript + Vite
+# Tiket.ku — Platform Pemesanan Tiket Acara Stadion GBK
 
-## Konvensi commit
+**Versi:** 1.0 (Development)
+**Tanggal:** 5 Desember 2026
+**Status:** MVP Development
+**Bahasa:** Bahasa Indonesia
 
-Pesan commit mengikuti aturan di `AGENTS.md`: Conventional Commits `type(scope): deskripsi` dengan deskripsi imperatif Bahasa Inggris, huruf kecil, tanpa titik akhir. Contoh: `fix(ui): constrain auth card width`.
+---
 
-## Konfigurasi Supabase
+## Tentang Proyek
 
-1. Salin `.env.example` ke `.env.local`.
-2. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari Supabase Dashboard → Project Settings → API.
-3. Jalankan `npm run dev`.
-4. Jangan commit `.env.local`.
-5. Di Supabase Dashboard → Authentication → Providers → Email, matikan "Confirm email" untuk MVP agar signup langsung mendapat session. Aktifkan kembali sebelum produksi.
-6. Pastikan `http://localhost:5173/auth/callback` terdaftar di Supabase Dashboard → Authentication → URL Configuration → Redirect URLs.
+**Tiket.ku** adalah platform web untuk pemesanan tiket pertandingan sepak bola dan konser di Stadion Gelora Bung Karno (GBK), Jakarta. Pengguna dapat melihat jadwal acara, memilih tribun, mengisi data pembeli, melakukan pembayaran (simulasi pada MVP), dan menerima e-ticket digital dengan QR code.
 
-## QA MVP
+Produk ini membangun platform web "Tiket.ku" yang memungkinkan pengguna melihat jadwal acara (pertandingan sepak bola maupun konser) di Stadion GBK, memilih tribun dan jumlah tiket, mengisi data pembeli, melakukan pembayaran, dan menerima e-ticket digital (QR code + cetak).
 
-Status: **verifikasi statis selesai; QA live ⚠️ PENDING (owner-side)**. Agen tidak menjalankan pengujian apa pun terhadap project Supabase live dan tidak memakai kredensial.
+### KPI Success Criteria
 
-### Verifikasi statis — selesai
+1. **Alur end-to-end berfungsi:** 100% flow (lihat jadwal → pilih tribun → isi data → bayar → terima e-ticket) dapat diselesaikan tanpa error pada manual QA.
+2. **Waktu muat jadwal:** daftar acara tampil dalam ≤ 2 detik pada koneksi 3G.
+3. **Autentikasi:** login & signup berhasil 100% untuk kredensial valid; pesan error jelas untuk kredensial invalid.
+4. **Pembayaran:** 100% transaksi simulasi (MVP) tercatat dengan status yang benar.
+5. **Aksesibilitas:** skor Lighthouse Accessibility ≥ 90 pada halaman utama (mobile).
+6. **Cakupan MVP:** seluruh fitur prioritas P0 selesai dan dapat didemonstrasikan.
 
-| No  | Pemeriksaan                                                                                          | Bukti                                                                                                                                                                                                             | Hasil                 |
-| --- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 1   | Env guard `src/lib/supabase.ts` (Task 1)                                                             | Modul dieksekusi via Vite SSR tanpa `.env.local`: melempar `"Supabase URL dan anon key wajib diisi. Salin .env.example ke .env.local."`; jalur sukses dengan env demo → `createClient` valid.                     | PASS                  |
-| 2   | `npm run lint` (Tasks 1–6; diulang Task 7)                                                           | `✖ 1 problem (0 errors, 1 warning)` — `react-refresh/only-export-components` di `.agents/skills/shadcn/assets/showcase/state-matrix.tsx:62:17` (pre-existing, di luar scope).                                     | PASS — 0 error        |
-| 3   | `npx tsc -b --pretty false` dengan `NODE_OPTIONS=--max-old-space-size=4096` (Task 6; diulang Task 7) | Exit 0 tanpa error. Heap default OOM di lingkungan ini; gate memakai 4096 MB.                                                                                                                                     | PASS — 0 error        |
-| 4   | `npm run build` dengan heap 4096 MB (Tasks 1/5/6; diulang Task 7)                                    | `✓ 532 modules transformed`, `✓ built in 3.76s`. Warning chunk >500 kB bersifat informasi (pre-existing).                                                                                                         | PASS                  |
-| 5   | Skema, index, RLS, grant (Task 2)                                                                    | Tinjauan teks `supabase/migrations/0001_init.sql`: 4 tabel, 4 policy `for select` (`events`/`ticket_categories` publik; `orders`/`tickets` owner), `revoke all` mendahului `grant select`, tanpa policy write.    | Review teks selesai   |
-| 6   | RPC `create_order` / `complete_payment` (Task 3)                                                     | Tinjauan teks: `security definer`, `set search_path = public`, harga dari DB, kuota atomik, idempotensi, `qr_code` gabungan `orderId` dan `ticketId`, `grant execute ... to authenticated`.                       | Review teks selesai   |
-| 7   | Seed data (Task 4)                                                                                   | Hitung statis + grep: 6 event (3 football, 3 concert) × 3 kategori = 18 baris; `(100+200+500) × 3 = 2400` per tipe; 18 UUID kategori unik; `sold = 0`. Query verifikasi memakai `count(distinct e.id) as events`. | Hitungan statis cocok |
+---
 
-Catatan: butir 5–7 hanya peninjauan teks SQL. Tidak ada SQL yang diapply atau dijalankan di database mana pun.
+## Struktur Proyek
 
-### ⚠️ PENDING — QA live, owner-side (belum dijalankan)
+```text
+src/
+├── app.css
+├── App.tsx
+├── main.tsx
+├── components/              # primitif UI bersama
+├── features/
+│   ├── auth/                # page, schema, service
+│   ├── events/              # service, types
+│   ├── home/                # page
+│   ├── matches/             # components, hooks, page, service, types (legacy)
+│   ├── orders/              # service
+│   ├── payment/             # components, hooks, page, schemas
+│   ├── tickets/             # component, service
+│   └── users/               # components, hooks, page, schema, service, types
+├── hooks/
+├── lib/                     # supabase client, utils (cn)
+└── services/                # helper service legacy
 
-Jalankan di Supabase SQL Editor / klien setelah migration gabungan `supabase/migrations/0001_init.sql` dan `supabase/seed.sql` diapply sekali. Agen tidak menjalankan langkah di bawah dan tidak mengklaim hasilnya.
-
-- [ ] **Alur utama (Step 2):** dengan user login, `create_order(...)` → catat `orderId` + `totalAmount`; `complete_payment(orderId, method)` → dapat `ticketId`; `select qr_code from tickets where order_id = '...'` → harus persis `${orderId}|${ticketId}`; `select sold from ticket_categories where id = '...'` → bertambah sesuai qty; `select status from orders where id = '...'` → `paid`.
-- [ ] **Negative path (Step 3):** user berbeda memanggil `complete_payment` untuk `orderId` tersebut → harus error owner mismatch / `'Pesanan tidak ditemukan.'`; select dari klien (bukan SQL Editor) → 0 baris karena RLS.
-- [ ] **Toggle email confirmation:** Supabase Dashboard → Authentication → Providers → Email → matikan "Confirm email" untuk MVP (aktifkan lagi sebelum produksi).
-- [ ] **Verifikasi RPC tambahan (Task 3, V3–V7):** atribut `security definer`/`search_path`, harga server-side, kuota atomik, idempotensi, duplikat kategori. Uji kuota ditulis sekuensial; konkurensi paralel belum diverifikasi.
-- [ ] **Verifikasi seed (Task 4):** query `count(distinct e.id)` → 2 baris, `events = 3` dan `total_quota = 2400` per tipe. `on conflict (id) do nothing` tidak mereset `sold` saat seed diulang; tanggal seed kedaluwarsa setelah Januari 2027.
-- [ ] **RLS lintas-user (Task 2, V1–V2):** 4 tabel masing-masing 1 policy; `USER_B` melihat 0 baris `orders`/`tickets`, `USER_A` minimal 1.
-- [ ] **Auth live (Task 5):** signup langsung masuk, refresh, logout, mapping error.
-
-Migration tidak idempotent (`create table`/`create policy` polos) → apply file gabungan final hanya sekali.
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-});
+supabase/
+├── migrations/              # schema, index, RLS, RPC
+└── seed.sql
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Aturan Development
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+- **Feature-first:** simpan kode spesifik fitur di `src/features/<fitur>/`.
+- **Primitif bersama diletakkan di `src/components/`.**
+- **Rute dideklarasikan di `src/App.tsx`.**
+- **`matches` masih memakai `matchId` (legacy); fitur baru memakai `eventId`.**
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    "react-x": reactX,
-    "react-dom": reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs["recommended-typescript"].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-});
-```
+### Tech Stack
+
+- **Frontend:** React 19, Vite 6, TypeScript 5.7 (strict mode).
+- **Routing:** React Router 7.
+- **Styling:** Tailwind CSS 4 + shadcn/ui (berbasis Radix).
+- **Form/Validasi:** React Hook Form + Zod.
+- **State:** React hooks + Context API (tanpa global store pada MVP).
+- **Backend/Auth/DB:** Supabase (Postgres + Auth + RLS).
+- **Payment (MVP):** simulasi via RPC `complete_payment`; gateway nyata (Midtrans/Xendit) pada v1.1.
+- **QR Code:** `qrcode` (planned, dependency belum terpasang).
+- **Testing (rencana):** Vitest + React Testing Library.
+- **Supabase assets:** migration dan seed berada di `supabase/migrations` dan `supabase/seed.sql`.
+
+### Lingkungan
+
+- **Runtime:** Node.js v20+ (diuji pada v26), npm v10+.
+- **Package manager:** npm (lockfile: `package-lock.json`). Jangan perkenalkan lockfile pnpm/yarn.
+- **Instal dependensi:** `npm install`
+- **Jalankan dev server (Vite):** `npm run dev` (port default 5173)
+- **Build (bundle):** `npm run build` (Vite bundle). Type-check terpisah memakai tsc; di lingkungan ini gunakan `NODE_OPTIONS=--max-old-space-size=4096`.
+- **Lint:** ESLint terhadap `.`. Warning pre-existing di `.agents/skills/...` bukan scope task.
+- **Preview build produksi:** `npm run preview`
+- **Variabel lingkungan:** buat `.env.local` dari `.env.example` dengan:
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_PUBLISHABLE_KEY`
+  - Jangan commit `.env.local` atau expose service role key Supabase.
+  - Guard modul: jika env kosong, lempar `"Supabase URL dan publishable key wajib diisi. Salin .env.example ke .env.local."`.
+- **Alias path (tsconfig):**
+  - `@/` → `src/*`
+  - `@/home/*` → `src/features/home/*`
+  - Gunakan alias pada import, bukan path relatif `../../../`.
+- **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` + komponen shadcn/ui. Ikuti token di `DESIGN.md`.
+
+### Alur Kerja
+
+- **Kontrol versi:** jangan langsung `git add`/`git commit`. Jangan pernah commit tanpa persetujuan pengguna. Biarkan pengguna meninjau perubahan kode terlebih dahulu.
+- **Standar DevOps untuk commit:** gunakan Conventional Commits `type(scope): deskripsi`. Type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, `revert`; scope opsional; deskripsi imperatif Bahasa Inggris, huruf kecil, tanpa titik akhir. Contoh: `docs(agents): regroup agent rules`.
+- **Bahasa & standar commit:** deskripsi commit wajib Bahasa Inggris dan mengikuti standar Conventional Commits (DevOps). Jangan gunakan Bahasa Indonesia pada pesan commit.
+- **Perubahan yang tidak dibuat agen pada sesi ini:** percepai perubahan pengguna; jangan revert atau timpa ke versi agen. Jika ragu, tanyakan apakah perubahan itu dari pengguna.
+- **Branch per progress:** setiap progress/fitur/perbaikan harus dikerjakan di branch baru yang namanya sesuai progress (mis. `feat/<nama-fitur>`, `fix/<nama-bug>`). Jangan commit langsung ke `main`/`master`.
+- **Scope task:** jangan keluar dari scope task. Jika ada yang membingungkan, interview pengguna sebelum bertindak.
+
+- Test otomatis belum dikonfigurasi. Sampai Vitest disiapkan, validasi perubahan secara manual via dev server.
+- Saat test ditambahkan (v1.1), jalankan `npm test` dan pastikan suite hijau.
+- Tambah atau perbarui test untuk setiap perubahan kode setelah harness test tersedia.
+- Status QA MVP dicatat di `README.md`: verifikasi statis selesai; QA live owner-side pending. Agen tidak menjalankan SQL live atau memakai kredensial.
+
+- **Branch:** buat branch baru sesuai progress sebelum mulai bekerja.
+- **Format judul:** `[tiket.ku] <short description>` (Bahasa Inggris)
+- **Sebelum commit:** jalankan `npm run lint`, `npm run build`, dan `npx tsc -b`; ketiganya harus lulus.
+- **Scope:** PR fokus pada satu fitur/perbaikan. Referensikan bagian `PRD.md` jika relevan.
+- **Commit per task:** setiap task selesai dan lulus verifikasi dibuat commit terpisah.
+- **Jangan commit** `.env.local`, artefak build, atau `node_modules`.
+
+---
+
+## Perencanaan
+
+- Sebelum membangun fitur atau perbaikan yang tidak trivial, ikuti alur skill superpowers: `brainstorming` untuk menyepakati desain, lalu `writing-plans` untuk menyusun rencana. Implementasi baru dimulai setelah desain disetujui pengguna.
+- **Lokasi wajib:** desain di `docs/superpowers/specs/YYYY-MM-DD-<topik>-design.md`; rencana di `docs/superpowers/plans/YYYY-MM-DD-<topik>-plan.md`. Jangan menyimpan plan final di root repositori atau di folder workspace agen (mis. `.opencode/plan`); lokasi itu hanya workspace sementara.
+- File rencana mengikuti format `writing-plans`: blockquote "Untuk pekerja agen", `Tujuan`, `Arsitektur`, `Tech Stack`, `Spesifikasi` yang menunjuk ke file desain, `Global Constraints`, `Review Focus`, lalu task bertanda `- [ ]` dengan `Files`, `Interfaces`, langkah implementasi, dan langkah verifikasi yang bisa dicek.
+- Gunakan `Spesifikasi` sebagai sumber keputusan; plan tidak boleh mengulang seluruh isi desain atau menulis kode lengkap sebagai transcript.
+- Eksekusi plan memakai `subagent-driven-development` atau `executing-plans` sesuai instruksi pada blockquote plan. Jangan mulai implementasi tanpa memilih salah satu.
+- Plan dipecah menjadi task kecil yang bisa diverifikasi.
+- Setiap task yang selesai dan lulus verifikasi dibuat commit terpisah (satu task = satu commit). Jangan gabungkan beberapa task dalam satu commit.
+- Setelah task selesai, centang checklist task di plan (`- [ ]` → `- [x]`).
+- **Centang per task:** setelah implementasi per task selesai dan lulus verifikasi, update checklist masing-masing task di file plan sebelum membuat commit.
+- Plan selalu mencerminkan progress aktual.
+- **Plan progress atas permintaan pengguna:** saat pengguna meminta membuat plan progress, buat plan dengan format superpowers terlebih dahulu, lalu minta persetujuan pengguna sebelum eksekusi. Jangan implementasi sebelum ACC.
+- **Header branch wajib:** setiap file plan harus memiliki header branch yang akan digunakan, mis. `Branch: feat/<nama-progress>`.
+- **Commit per task di plan:** setelah semua checklist pada suatu task selesai dan lulus verifikasi, tambahkan commit hash dan commit message di bawah task tersebut pada file plan.
+- Semua file `.md` di `docs/superpowers/` ditulis dalam Bahasa Indonesia dan tidak di-commit tanpa persetujuan pengguna.
+
+---
+
+## Dokumentasi & Referensi
+
+- **Bahasa dokumentasi:** semua file `.md` (PRD, DESIGN, AGENTS) ditulis dalam Bahasa Indonesia.
+- **Izin file `.md`:** jangan memperbarui file `.md` (termasuk AGENTS, PRD, DESIGN, docs/superpowers) tanpa izin pengguna terlebih dahulu.
+
+### Issue Tracker
+
+Issues tracked di GitHub repo ini via `gh` CLI. Lihat `docs/agents/issue-tracker.md`.
+
+### Triage Labels
+
+Label default: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. Lihat `docs/agents/triage-labels.md`.
+
+### Domain Docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` di root (dibuat lazily). Lihat `docs/agents/domain.md`.
+
+### Catatan
+
+- `npm run lint` wajib lulus tetapi 49 error pre-existing ada di `.agents/skills/**`.
+- `.md` dilarang di-commit tanpa izin tetapi plan di `docs/superpowers/` pernah di-commit.
+- branch per progress diwajibkan tetapi tracking terakhir di branch yang sudah ada.
+
+---
+
+## Quick Links
+
+- [PRD.md]() — Product Requirements Document
+- [DESIGN.md]() — Design System
+- [AGENTS.md]() — Agent Guidelines
+- [GLOSSARY.md]() — Glossary
