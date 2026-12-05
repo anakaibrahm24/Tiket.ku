@@ -17,6 +17,7 @@ import {
   signInWithEmail,
   signInWithGoogle,
 } from "@/features/auth/service/authService";
+import { rememberAuthReturn } from "@/features/auth/service/authReturn";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ const LoginPage = () => {
     setStatusMessage(
       "Menghubungkan ke akun Google Anda untuk akses Tiket.ku…",
     );
+    rememberAuthReturn(from);
     const { error } = await signInWithGoogle();
     if (error) {
       setAlert({
