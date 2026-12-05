@@ -71,7 +71,11 @@ const TicketPage = () => {
   }, [orderId]);
 
   if (isLoading) {
-    return <LoadingState message="Memuat e-ticket..." />;
+    return (
+      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <LoadingState overlay message="Memuat e-ticket..." />
+      </main>
+    );
   }
 
   if (error || !view) {

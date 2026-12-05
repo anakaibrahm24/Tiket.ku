@@ -30,7 +30,12 @@ const OrderHistoryPage = () => {
     typeof rawName === "string" && rawName.trim() ? rawName : (session?.user.email ?? "Pengguna");
 
   if (isSessionLoading || (isLoggedIn && isHistoryLoading)) {
-    return <LoadingState message="Memuat riwayat pesanan..." />;
+    return (
+      <main className="min-h-screen bg-light-surface text-light-on-surface">
+        <Navbar />
+        <LoadingState overlay message="Memuat riwayat pesanan..." />
+      </main>
+    );
   }
 
   if (!isLoggedIn) {

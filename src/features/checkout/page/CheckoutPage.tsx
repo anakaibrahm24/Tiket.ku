@@ -131,7 +131,11 @@ const CheckoutPage = () => {
   });
 
   if (isLoading) {
-    return <LoadingState message="Memuat checkout..." />;
+    return (
+      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+        <LoadingState overlay message="Memuat checkout..." />
+      </main>
+    );
   }
 
   if (loadError || !event || !category) {
