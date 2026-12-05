@@ -19,15 +19,11 @@ const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | n
 };
 
 const OrderHistoryPage = () => {
-  const { session, isLoggedIn, isLoading: isSessionLoading } = useSession();
+  const { session, isLoggedIn, displayName, isLoading: isSessionLoading } = useSession();
   const { items, isLoading: isHistoryLoading, error } = useOrderHistory(isLoggedIn);
   const [activeFilter, setActiveFilter] = useState<OrderHistoryStatusFilter>("semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<OrderHistoryItem | null>(null);
-
-  const rawName = session?.user.user_metadata?.full_name;
-  const displayName =
-    typeof rawName === "string" && rawName.trim() ? rawName : (session?.user.email ?? "Pengguna");
 
   if (isSessionLoading || (isLoggedIn && isHistoryLoading)) {
     return (
