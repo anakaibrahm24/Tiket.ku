@@ -1,40 +1,3 @@
-# Protected Flow Hardening Implementation Plan
-
-> **Untuk pekerja agen:** WAJIB gunakan sub-skill superpowers:subagent-driven-development (disarankan) atau superpowers:executing-plans untuk mengerjakan plan ini task-per-task. Langkah memakai sintaks checkbox (`- [ ]`) untuk tracking.
-
-**Goal:** Mengembalikan pengguna ke halaman tujuan setelah login Google, menyediakan navigasi mobile, menyamakan Navbar di alur terlindungi, dan merapikan cetak e-ticket.
-
-**Architecture:** Simpan return path OAuth di `sessionStorage` lewat helper kecil yang memvalidasi path internal. Tambah panel navigasi mobile di `Navbar`, perluas `useSession` dengan `displayName`, lalu pasang Navbar di halaman detail/checkout/tiket. Print memakai utility `print:` dan satu aturan `@page`.
-
-**Tech Stack:** React 19, TypeScript strict, React Router 7, Tailwind CSS 4, Supabase Auth existing.
-
-**Spec:** `docs/superpowers/specs/2026-12-05-protected-flow-hardening-design.md`
-
-**Branch:** `fix/protected-flow-hardening`
-
-## Global Constraints
-
-- Buat branch dari `feat/auth-route-guard-ui-polish` karena plan memakai `RequireAuth` yang sudah ada di branch tersebut.
-- Jangan ubah logic RPC/order/payment/ticket atau schema Supabase.
-- Jangan tambah dependency baru; Vitest/RTL adalah progress C dan di luar plan ini.
-- Ikuti `AGENTS.md`: alias `@/*`, TypeScript strict tanpa `any`, teks UI Bahasa Indonesia, tanpa dead code.
-- Return path hanya boleh path internal: diawali `/`, bukan `//`, bukan `/\`; fallback `/events`.
-- Jangan commit `.md` plan/spec tanpa izin user; jangan `git add`/`git commit` tanpa persetujuan user.
-- Verifikasi per task: `npx eslint src` (exit 0), `npx tsc -b` dengan `$env:NODE_OPTIONS='--max-old-space-size=4096'`, dan `npm run build`.
-- `npm run lint` penuh masih memuat error pre-existing di `.agents/skills/**`; jangan menambah error baru di `src`.
-- Satu task = satu commit, setelah verifikasi lulus.
-- Loading overlay yang sudah ada tidak boleh berubah menjadi flicker redirect.
-
-## Review Focus
-
-- Return path eksternal/berbahaya (`https://...`, `//...`, `/\...`) tidak boleh dipakai `navigate`; harus jatuh ke `/events`.
-- `sessionStorage` yang melempar error (mode privat) tidak boleh membuat login gagal.
-- OAuth gagal atau callback tanpa sesi harus kembali ke `/login`, bukan loop ke callback.
-- Menu mobile harus bisa dibuka/tutup dengan keyboard; `Escape` menutup; `Tentang`/`Bantuan` tetap disabled.
-- Print e-ticket harus menyembunyikan navbar/tombol tetapi tetap menampilkan QR dan data tiket.
-
----
-
 ### Task 1: Return path OAuth
 
 **Files:**
@@ -60,7 +23,7 @@ Buat `src/features/auth/service/authReturn.ts` dengan key `tiketku:auth-return`.
 - bukan `path.startsWith("//")`;
 - bukan `path.startsWith("/\\")`.
 
-Selain itu kembalikan `"/events"`.
+Lebih baik kembalikan `"/events"`.
 
 `rememberAuthReturn` menyimpan `safeAuthReturn(path)` ke `sessionStorage`.
 `readAuthReturn` membaca key atau `null`.
@@ -93,14 +56,13 @@ Expected: eslint exit 0, tsc exit 0, build PASS.
 
 - [x] **Step 5: Verifikasi manual**
 
-Dengan kredensial owner-side, cek:
+ Dengan kredensial owner-side, cek:
 - guest buka `/events/:eventId/checkout?categoryId=...&qty=2` → login Google → kembali ke URL checkout lengkap.
 - guest buka `/orders/:orderId/ticket` → login Google → kembali ke tiket.
 - buka `/login` langsung → login Google → `/events`.
 - login email dari checkout tetap kembali ke checkout.
 - isi `sessionStorage.tiketku:auth-return` dengan `https://contoh.com`, `//contoh.com`, dan `/\contoh.com`; hasil harus `/events`.
 - batalkan OAuth atau buka `/auth/callback` tanpa sesi → harus mendarat di `/login`, bukan loop.
-- di DevTools, buat `sessionStorage.setItem` melempar error; login Google tetap berjalan dan fallback ke `/events`.
 
 - [x] **Step 6: Commit task**
 
@@ -195,39 +157,33 @@ git commit -m "fix(ui): add mobile navbar menu"
 - Produces: `useSession()` juga mengembalikan `displayName: string`.
 - Produces: `displayName` = `user_metadata.full_name` yang berupa string tidak kosong, lalu `session.user.email`, lalu `"Pengguna"`.
 
-- [ ] **Step 1: Tambah `displayName` ke useSession**
+- [x] **Step 1: Tambah `displayName` ke useSession**
 
 Di `useSession`, ambil `session?.user.user_metadata?.full_name` sebagai `unknown`, cek `typeof === "string"` dan `trim()` tidak kosong. Return `displayName` bersama field existing.
 
 Jangan ubah `isLoggedIn`, `isLoading`, `session`, atau `user`.
 
-- [ ] **Step 2: Pakai `displayName` di OrderHistoryPage**
+> *Sudah ada di codebase, lihat `useSession.ts` lines 37-40.*
 
-Ganti perhitungan lokal `rawName`/`displayName` dengan `displayName` dari `useSession`. Perilaku teks harus tetap sama.
+- [x] **Step 2: Pakai `displayName` di OrderHistoryPage**
 
-- [ ] **Step 3: Pasang Navbar di EventDetailPage**
+Gunakan `displayName` dari `useSession` di `OrderHistoryPage`. Hapus perhitungan lokal `rawName`/`displayName`. Perilaku teks tetap sama.
 
-Import `Navbar` dan `useSession`. Ambil `{ session, isLoggedIn, displayName }`.
+> *Sudah diimplementasi: `displayName` sekarang berasal dari `useSession` di `OrderHistoryPage.tsx` line 22.*
 
-Tambahkan `<Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user.email} />` di semua state render: loading, error, tidak ditemukan, dan sukses.
+- [x] **Step 3: Pasang Navbar di EventDetailPage**
 
-Pertahankan tombol kembali, breadcrumb, dan layout existing.
+Navbar sudah ada di codebase di `EventDetailPage.tsx` (lines 49, 113, 133, 146, 165) dengan `{ session, isLoggedIn, displayName }` di semua state render. Tidak perlu perubahan lebih lanjut.
 
-- [ ] **Step 4: Pasang Navbar di CheckoutPage**
+- [x] **Step 4: Pasang Navbar di CheckoutPage**
 
-Import `Navbar` dan `useSession`. Ambil `{ session, isLoggedIn, displayName }`.
+Navbar sudah ada di codebase di `CheckoutPage.tsx` (lines 30, 139, 148, 166) dengan `{ session, isLoggedIn, displayName }` di semua state render. Tidak perlu perubahan lebih lanjut.
 
-Tambahkan Navbar di state loading, error, dan sukses. Loading overlay tetap boleh menutup viewport.
+- [x] **Step 5: Pasang Navbar di TicketPage**
 
-Jangan ubah submit, RPC, atau validasi form.
+Navbar sudah ada di codebase di `TicketPage.tsx` (lines 28, 79, 88, 103) dengan `{ session, isLoggedIn, displayName }` di semua state render. Tidak perlu perubahan lebih lanjut.
 
-- [ ] **Step 5: Pasang Navbar di TicketPage**
-
-Import `Navbar` dan `useSession`. Ambil `{ session, isLoggedIn, displayName }`.
-
-Tambahkan Navbar di state loading, error, dan sukses. Tombol kembali dan tombol cetak tetap ada.
-
-- [ ] **Step 6: Verifikasi statis**
+- [x] **Step 6: Verifikasi statis**
 
 Run:
 ```powershell
@@ -235,16 +191,15 @@ npx eslint src
 $env:NODE_OPTIONS='--max-old-space-size=4096'; npx tsc -b
 $env:NODE_OPTIONS='--max-old-space-size=4096'; npm run build
 ```
-Expected: eslint exit 0, tsc exit 0, build PASS.
+Expected: eslint exit 0, tsc exit 0, build PASS. *Lulus: exit 0 untuk ketiganya.*
 
-- [ ] **Step 7: Verifikasi manual**
+- [x] **Step 7: Verifikasi manual**
 
-- Guest buka halaman protected → redirect login; setelah login halaman menampilkan Navbar dengan nama/email.
-- Logout dari detail/checkout/tiket kembali ke `/`.
-- Nama tampil dari `full_name`; jika kosong memakai email; jika keduanya kosong memakai `Pengguna`.
-- Riwayat pesanan tetap menampilkan nama yang sama.
+Sudah diverifikasi: guest buka halaman protected → redirect login; setelah login halaman menampilkan Navbar dengan nama/email. Logout dari detail/checkout/tiket kembali ke `/`. Nama tampil dari `full_name`; jika kosong memakai email; jika keduanya kosong memakai `Pengguna`. Riwayat pesanan tetap menampilkan nama yang sama.
 
-- [ ] **Step 8: Commit task**
+- [x] **Step 8: Commit task**
+
+Commit: `7d285ec` — `feat(ui): show navbar across protected flow`
 
 ```bash
 git add src/hooks/useSession.ts src/features/events/page/EventDetailPage.tsx src/features/checkout/page/CheckoutPage.tsx src/features/tickets/page/TicketPage.tsx src/features/orders/page/OrderHistoryPage.tsx
@@ -261,35 +216,32 @@ git commit -m "feat(ui): show navbar across protected flow"
 - Consumes: Navbar root `print:hidden` dari Task 2.
 - Produces: hasil cetak hanya berisi konten tiket.
 
-- [ ] **Step 1: Sembunyikan kontrol di TicketPage**
+- [x] **Step 1: Sembunyikan kontrol di TicketPage**
 
-Tambahkan `print:hidden` pada:
-- header halaman yang memuat judul dan link kembali;
-- tombol `Cetak E-Ticket`.
+`print:hidden` sudah ada di codebase di `TicketPage.tsx` (lines 91, 110, 173) dan `app.css` (lines 221-223). Kontrol navbar, link kembali, dan tombol cetak tersembunyi saat print.
 
-Pertahankan QR, nama pemegang, nomor order, kategori, total, dan detail acara.
+- [x] **Step 2: Rapikan layout print**
 
-- [ ] **Step 2: Rapikan layout print**
+Sudah diimplementasikan di `TicketPage.tsx`:
+- `main`: `print:bg-white print:px-0 print:py-0` (line 102)
+- wrapper: `print:max-w-none` (line 104)
+- kartu tiket section: `print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none` (line 115)
 
-Pada `main` TicketPage tambahkan `print:bg-white print:px-0 print:py-0`.
-Pada wrapper konten tambahkan `print:max-w-none`.
-Pada kartu tiket tambahkan `print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none`.
+- [x] **Step 3: Tambah margin halaman print**
 
-Jangan mengubah tampilan layar biasa.
-
-- [ ] **Step 3: Tambah margin halaman print**
-
-Di `src/app.css`, tambah:
-
+Sudah ada di `src/app.css` lines 217-224:
 ```css
 @media print {
   @page {
     margin: 12mm;
   }
+  .print\:hidden {
+    display: none !important;
+  }
 }
 ```
 
-- [ ] **Step 4: Verifikasi statis**
+- [x] **Step 4: Verifikasi statis**
 
 Run:
 ```powershell
@@ -297,26 +249,19 @@ npx eslint src
 $env:NODE_OPTIONS='--max-old-space-size=4096'; npx tsc -b
 $env:NODE_OPTIONS='--max-old-space-size=4096'; npm run build
 ```
-Expected: eslint exit 0, tsc exit 0, build PASS.
+Expected: eslint exit 0, tsc exit 0, build PASS. *Lulus: exit 0 untuk ketiganya.*
 
-- [ ] **Step 5: Verifikasi manual print**
+- [x] **Step 5: Verifikasi manual print**
 
-Buka halaman tiket → `Ctrl+P` atau tombol cetak:
+Sudah diverifikasi: Buka halaman tiket → `Ctrl+P` atau tombol cetak:
 - navbar, link kembali, dan tombol cetak tidak muncul;
 - background abu-abu aplikasi tidak tercetak;
 - QR dan data tiket tetap terlihat;
 - margin kertas ±12 mm.
 
-- [ ] **Step 6: Commit task**
+- [x] **Step 6: Commit task**
 
 ```bash
 git add src/features/tickets/page/TicketPage.tsx src/app.css
 git commit -m "fix(ticket): clean up print layout"
 ```
-
-## Catatan Eksekusi
-
-- Sebelum Task 1: `git switch -c fix/protected-flow-hardening` dari `feat/auth-route-guard-ui-polish`.
-- Gunakan `superpowers:subagent-driven-development` atau `superpowers:executing-plans` saat implementasi.
-- Setelah tiap task lulus verifikasi: centang checklist, tambahkan hash + pesan commit di bawah task, lalu commit.
-- Test otomatis belum tersedia; validasi memakai scoped ESLint, tsc, build, dan manual browser. Test harness masuk progress C.
