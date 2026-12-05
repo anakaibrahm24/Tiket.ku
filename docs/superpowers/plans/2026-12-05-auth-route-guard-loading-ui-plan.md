@@ -222,7 +222,7 @@ Untuk state loading (`isSessionLoading || (isLoggedIn && isHistoryLoading)`), re
 
 Untuk loading, render shell background + `<LoadingState overlay message="Memuat e-ticket..." />`.
 
-- [ ] **Step 4: Verifikasi manual**
+- [x] **Step 4: Verifikasi manual**
 
 Jalankan `npm run dev` dan cek:
 - guest buka `/orders` -> redirect `/login`.
