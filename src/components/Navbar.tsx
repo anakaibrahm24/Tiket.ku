@@ -24,6 +24,7 @@ export const Navbar = ({
 }: NavbarProps) => {
   const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,6 +48,15 @@ export const Navbar = ({
     };
   }, [isProfileOpen]);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const keyHandler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", keyHandler);
+    return () => document.removeEventListener("keydown", keyHandler);
+  }, [isMobileMenuOpen]);
+
   const initials = initialsFrom(userName);
 
   const handleLogout = async () => {
@@ -56,7 +66,7 @@ export const Navbar = ({
   };
 
   return (
-    <nav className="sticky top-0 z-50 flex h-20 w-full items-center justify-between gap-6 border-b border-light-outline-variant bg-light-surface px-6 lg:px-8">
+    <nav className="relative sticky top-0 z-50 flex h-20 w-full items-center justify-between gap-6 border-b border-light-outline-variant bg-light-surface px-6 print:hidden lg:px-8">
       <button
         type="button"
         onClick={() => navigate("/")}
@@ -98,6 +108,21 @@ export const Navbar = ({
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
+        <button
+          type="button"
+          aria-label={isMobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => {
+            setIsProfileOpen(false);
+            setIsMobileMenuOpen((prev) => !prev);
+          }}
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface md:hidden">
+          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+            {isMobileMenuOpen ? "close" : "menu"}
+          </span>
+        </button>
+
         {user ? (
           <>
             <button
@@ -119,7 +144,10 @@ export const Navbar = ({
                 type="button"
                 aria-expanded={isProfileOpen}
                 aria-haspopup="menu"
-                onClick={() => setIsProfileOpen((prev) => !prev)}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsProfileOpen((prev) => !prev);
+                }}
                 className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low cursor-pointer">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-light-inverse-surface font-label text-label-md text-light-inverse-on-surface">
                   {initials}
@@ -194,6 +222,47 @@ export const Navbar = ({
           </>
         )}
       </div>
+
+      {isMobileMenuOpen ? (
+        <div
+          id="mobile-navigation"
+          className="absolute inset-x-0 top-full z-50 border-b border-light-outline-variant bg-light-surface p-4 shadow-sm md:hidden print:hidden">
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                navigate("/events");
+              }}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg bg-brand-tint px-3 py-2.5 text-left font-label text-label-lg text-brand-deep">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                calendar_month
+              </span>
+              <span>Jadwal</span>
+            </button>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="flex w-full cursor-not-allowed items-center gap-2 rounded-lg px-3 py-2.5 text-left font-label text-label-lg text-light-outline opacity-60">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                info
+              </span>
+              <span>Tentang</span>
+            </button>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="flex w-full cursor-not-allowed items-center gap-2 rounded-lg px-3 py-2.5 text-left font-label text-label-lg text-light-outline opacity-60">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                help
+              </span>
+              <span>Bantuan</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
     </nav>
   );
 };
