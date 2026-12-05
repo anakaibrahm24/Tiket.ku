@@ -1,36 +1,25 @@
-import React from "react";
+export type CheckoutPaymentMethod = "qris" | "va" | "card";
 
 interface PaymentMethodsProps {
   label: string;
-  value: string;
+  value: CheckoutPaymentMethod;
   selected: boolean;
-  onSelect: (value: string) => void;
+  onSelect: (value: CheckoutPaymentMethod) => void;
 }
 
-const PaymentMethods: React.FC<PaymentMethodsProps> = ({
-  label,
-  value,
-  selected,
-  onSelect,
-}) => {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(value)}
-      className={`flex items-center gap-3 border rounded-lg px-5 py-3 min-w-[180px] justify-center transition-colors duration-300
-        ${
-          selected
-            ? "border-blue-500 bg-blue-100 text-blue-600"
-            : "border-gray-300 text-gray-300 hover:border-blue-600 hover:text-blue-700"
-        }
-        focus:outline-none focus:ring-purple-400 cursor-pointer
-      `}
-      aria-pressed={selected}
-    >
-      {/* <span className="material-icons text-purple-600 text-lg">{icon}</span> */}
-      <span className="font-medium text-base">{label}</span>
-    </button>
-  );
-};
+const PaymentMethods = ({ label, value, selected, onSelect }: PaymentMethodsProps) => (
+  <button
+    type="button"
+    onClick={() => onSelect(value)}
+    aria-pressed={selected}
+    className={`flex cursor-pointer items-center justify-center rounded-lg border px-5 py-3 font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue ${
+      selected
+        ? "border-2 border-brand-blue bg-brand-tint/40 text-brand-deep"
+        : "border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-brand-blue hover:text-brand-deep"
+    }`}
+  >
+    {label}
+  </button>
+);
 
 export default PaymentMethods;

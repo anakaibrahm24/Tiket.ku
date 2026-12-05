@@ -60,7 +60,7 @@ export const Navbar = ({
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="inline-flex shrink-0 items-center gap-2.5 text-light-on-surface"
+        className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 text-light-on-surface"
         aria-label="Beranda Tiket.ku">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-blue text-light-on-primary">
           <span
@@ -78,19 +78,19 @@ export const Navbar = ({
         <button
           type="button"
           onClick={() => navigate("/events")}
-          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep">
+          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer">
           Jadwal
         </button>
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface cursor-pointer">
           Tentang
         </button>
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
+          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface cursor-pointer">
           Bantuan
         </button>
       </nav>
@@ -98,21 +98,10 @@ export const Navbar = ({
       <div className="flex shrink-0 items-center gap-3">
         {user ? (
           <>
-            {/* <button
-              type="button"
-              onClick={() => navigate("/events")}
-              className="hidden items-center gap-2 rounded-lg bg-brand-tint px-4 py-2.5 font-label text-label-lg text-brand-deep transition-colors hover:bg-brand-sky/60 sm:inline-flex"
-            >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                qr_code_2
-              </span>
-              <span>Aksi Cepat</span>
-            </button> */}
-
             <button
               type="button"
               aria-label="Notifikasi"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high">
+              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high">
               <span
                 className="material-symbols-outlined text-title-lg"
                 aria-hidden="true">
@@ -127,7 +116,7 @@ export const Navbar = ({
                 aria-expanded={isProfileOpen}
                 aria-haspopup="menu"
                 onClick={() => setIsProfileOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low">
+                className="inline-flex items-center gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pl-2 pr-3 transition-colors hover:bg-light-surface-container-low cursor-pointer">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-light-inverse-surface font-label text-label-md text-light-inverse-on-surface">
                   {initials}
                 </span>
@@ -156,8 +145,11 @@ export const Navbar = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      navigate("/orders");
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
                     <span
                       className="material-symbols-outlined text-title-md text-light-outline"
                       aria-hidden="true">
@@ -168,20 +160,8 @@ export const Navbar = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
-                    <span
-                      className="material-symbols-outlined text-title-md text-light-outline"
-                      aria-hidden="true">
-                      qr_code_2
-                    </span>
-                    <span>Tiket Saya</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
                     onClick={() => void handleLogout()}
-                    className="mt-1 flex w-full items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface">
+                    className="mt-1 flex w-full cursor-pointer items-center gap-2.5 border-t border-light-outline-variant pt-2.5 font-label text-label-lg text-danger transition-colors hover:bg-light-surface">
                     <span
                       className="material-symbols-outlined text-title-md"
                       aria-hidden="true">
@@ -198,13 +178,13 @@ export const Navbar = ({
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="inline-flex items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2.5 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface-container-high">
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2.5 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface-container-high">
               Masuk
             </button>
             <button
               type="button"
               onClick={() => navigate("/signup")}
-              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-brand-deep">
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-blue px-5 py-2.5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-brand-deep">
               Daftar
             </button>
           </>

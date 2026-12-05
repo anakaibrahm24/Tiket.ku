@@ -26,7 +26,7 @@ export const Tabs = ({ items, activeId, onChange, className = "" }: TabsProps) =
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={cn(
-              "inline-flex items-center gap-2 border-b-2 pb-3.5 transition-colors duration-150 ease-out",
+              "inline-flex cursor-pointer items-center gap-2 border-b-2 pb-3.5 transition-colors duration-150 ease-out",
               active
                 ? "border-brand-blue text-ink-900"
                 : "border-transparent text-ink-500 hover:text-ink-900"

@@ -94,7 +94,7 @@ const SignupPage = () => {
       )}
       <div className="w-full max-w-md mx-auto flex flex-col gap-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Link to="/" className="inline-flex items-center gap-2.5 text-light-on-surface">
+          <Link to="/" className="inline-flex cursor-pointer items-center gap-2.5 text-light-on-surface">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue text-light-on-primary">
               <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
                 confirmation_number
@@ -232,7 +232,7 @@ const SignupPage = () => {
               Sudah punya akun Tiket.ku?{" "}
               <Link
                 to="/login"
-                className="ml-1 font-label text-label-lg text-brand-deep hover:text-brand-blue"
+                className="ml-1 cursor-pointer font-label text-label-lg text-brand-deep hover:text-brand-blue"
               >
                 Masuk sekarang
               </Link>

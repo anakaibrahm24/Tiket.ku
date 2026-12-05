@@ -34,7 +34,7 @@ export const SummaryCard = ({
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 w-full rounded-lg bg-brand-blue px-6 py-3 font-label text-label-lg text-surface-white transition-colors hover:bg-brand-deep"
+          className="mt-4 w-full cursor-pointer rounded-lg bg-brand-blue px-6 py-3 font-label text-label-lg text-surface-white transition-colors hover:bg-brand-deep"
         >
           {actionLabel}
         </button>

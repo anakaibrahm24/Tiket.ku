@@ -66,6 +66,19 @@ export const getEvents = async (type?: EventType): Promise<EventRecord[]> => {
   return (data as EventRow[]).map(mapEvent);
 };
 
+export const getEventsByIds = async (eventIds: string[]): Promise<EventRecord[]> => {
+  if (eventIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("events")
+    .select("*, ticket_categories(*)")
+    .in("id", eventIds);
+
+  if (error) throw error;
+
+  return (data as EventRow[]).map(mapEvent);
+};
+
 export const getEventById = async (eventId: string): Promise<EventRecord | null> => {
   const { data, error } = await buildQuery().eq("id", eventId).single();
   if (error?.code === "PGRST116") return null;

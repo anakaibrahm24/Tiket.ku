@@ -49,7 +49,6 @@ const EventDetailPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
-  const [isConfirmed, setIsConfirmed] = useState(false);
 
   const reload = async () => {
     if (!eventId) {
@@ -63,7 +62,6 @@ const EventDetailPage = () => {
       const data = await getEventById(eventId);
       setEvent(data);
       setQty(1);
-      setIsConfirmed(false);
       if (data) {
         const sorted = [...data.categories].sort((a, b) => a.price - b.price);
         const firstAvailable = sorted.find((c) => c.remaining > 0);
@@ -99,12 +97,10 @@ const EventDetailPage = () => {
       if (next < 1 || next > 4) return prev;
       return next;
     });
-    setIsConfirmed(false);
   };
 
   const selectCategory = (categoryId: string) => {
     setSelectedCategoryId(categoryId);
-    setIsConfirmed(false);
   };
 
   if (isLoading) {
@@ -165,7 +161,7 @@ const EventDetailPage = () => {
           <button
             type="button"
             onClick={() => navigate("/events")}
-            className="inline-flex w-fit items-center gap-1.5 font-label text-label-lg text-brand-blue hover:text-brand-deep"
+            className="inline-flex w-fit cursor-pointer items-center gap-1.5 font-label text-label-lg text-brand-blue hover:text-brand-deep"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               arrow_back
@@ -173,7 +169,7 @@ const EventDetailPage = () => {
             Kembali ke Katalog GBK
           </button>
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-body text-body-md text-light-on-surface-variant">
-            <button type="button" onClick={() => navigate("/events")} className="hover:text-light-on-surface">
+            <button type="button" onClick={() => navigate("/events")} className="cursor-pointer hover:text-light-on-surface">
               Katalog GBK
             </button>
             <span aria-hidden="true">/</span>
@@ -356,7 +352,7 @@ const EventDetailPage = () => {
                       aria-label="Kurangi jumlah tiket"
                       disabled={qty <= 1}
                       onClick={() => changeQty(-1)}
-                      className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         remove
@@ -370,7 +366,7 @@ const EventDetailPage = () => {
                       aria-label="Tambah jumlah tiket"
                       disabled={qty >= 4}
                       onClick={() => changeQty(1)}
-                      className="flex h-9 w-9 items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center text-light-on-surface hover:bg-light-surface-container-high disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         add
@@ -402,24 +398,12 @@ const EventDetailPage = () => {
                 variant="primary"
                 disabled={!selectedCategory || selectedCategory.remaining === 0}
                 onClick={() => {
-                  if (selectedCategory && selectedCategory.remaining > 0) setIsConfirmed(true);
+                  if (selectedCategory && selectedCategory.remaining > 0) {
+                    navigate(`/events/${eventId}/checkout?categoryId=${selectedCategory.id}&qty=${qty}`);
+                  }
                 }}
               />
 
-              {isConfirmed && selectedCategory ? (
-                <div className="flex items-start gap-3 rounded-lg border border-brand-sky bg-brand-tint p-4 text-brand-deep">
-                  <span className="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">
-                    check_circle
-                  </span>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-label text-label-lg">Tiket berhasil dikunci!</p>
-                    <p className="font-body text-body-md">
-                      {qty}x tiket {selectedCategory.name} untuk {event.title} ({formatRupiah(total)}) siap
-                      dilanjutkan ke pembayaran.
-                    </p>
-                  </div>
-                </div>
-              ) : null}
             </div>
           </aside>
         </div>
