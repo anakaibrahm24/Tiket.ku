@@ -1,0 +1,684 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiket.ku — Admin Dashboard GBK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#146DFC',
+        'brand-hover': '#006FFF',
+        'brand-deep': '#0056EC',
+        'brand-sky': '#BADFFF',
+        'brand-tint': '#DEF1FF',
+        'accent': '#F97316',
+        'success': '#16A34A',
+        'warning': '#F59E0B',
+        'danger': '#DC2626',
+        'admin-brand': '#DC2626',
+        'admin-brand-tint': '#FEF2F2',
+        'admin-surface': '#F3F4F6',
+        'admin-on-surface': '#111827',
+        'admin-outline': '#E5E7EB',
+        'light-primary': '#146DFC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#006FFF',
+        'light-on-primary-container': '#070707',
+        'light-secondary': '#0891B2',
+        'light-on-secondary': '#1E1E1E',
+        'light-secondary-container': '#DEF1FF',
+        'light-on-secondary-container': '#0056EC',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#27272A',
+        'light-surface': '#F7F8F7',
+        'light-surface-dim': '#EDEEF0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F8F7',
+        'light-surface-container': '#F2F2F3',
+        'light-surface-container-high': '#EDEEF0',
+        'light-on-surface': '#27272A',
+        'light-surface-variant': '#F2F2F3',
+        'light-on-surface-variant': '#606169',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#020918',
+        'light-inverse-on-surface': '#FFFFFF',
+        'dark-primary': '#BADFFF',
+        'dark-on-primary': '#020918',
+        'dark-primary-container': '#146DFC',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-background': '#020918',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#051027',
+        'dark-surface-container-lowest': '#020918',
+        'dark-surface-container-low': '#051027',
+        'dark-surface-container': '#27272A',
+        'dark-surface-container-high': '#3B3C3F',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#BADFFF',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#434349',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.76px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-admin-surface text-admin-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Admin Navbar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <a href="../landing-gbk/LandingGBK.html" class="inline-flex items-center gap-2.5 shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-blue text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+          </span>
+          <span class="font-display text-title-lg text-admin-on-surface">Tiket.ku</span>
+          <span class="bg-admin-brand text-light-on-primary px-2.5 py-0.5 rounded-full font-label text-label-md" data-design-text-token="label-md">Admin</span>
+        </a>
+
+        <nav aria-label="Navigasi admin" class="hidden md:flex items-center gap-6">
+          <a href="../katalog-tiket/KatalogTiket.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-brand-deep transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Beranda Katalog</span>
+          </a>
+          <span id="nav-active-label" class="font-label text-label-lg text-brand-deep border-b-2 border-brand-blue py-1" data-design-text-token="label-lg">
+            Kelola Acara
+          </span>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-outline">
+          <span class="w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md flex items-center justify-center">AG</span>
+          <span class="font-label text-label-md text-admin-on-surface" data-design-text-token="label-md">Admin GBK</span>
+        </div>
+        <a href="../login/Login.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-brand transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Keluar</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Shell: Sidebar + Content -->
+    <div class="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Sidebar Navigation -->
+      <aside class="lg:col-span-3 bg-light-surface-container-lowest border border-admin-outline rounded-xl p-4 flex flex-col gap-6 shadow-sm">
+        <div class="flex flex-col gap-1 px-2 pt-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Menu Manajemen</span>
+        </div>
+
+        <nav aria-label="Menu sidebar admin" class="flex flex-col gap-2">
+          <button type="button" id="nav-btn-events" onclick="switchAdminTab(&#39;events&#39;)" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep transition-colors duration-state-change cursor-pointer text-left">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span>
+            <span data-design-text-token="label-lg">Acara</span>
+          </button>
+
+          <button type="button" id="nav-btn-categories" onclick="switchAdminTab(&#39;categories&#39;)" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-admin-surface hover:text-admin-on-surface transition-colors duration-state-change cursor-pointer text-left">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
+            <span data-design-text-token="label-lg">Kategori Tribun</span>
+          </button>
+        </nav>
+
+        <div class="border-t border-admin-outline pt-4 px-2 flex flex-col gap-1">
+          <span class="font-label text-label-md text-admin-on-surface" data-design-text-token="label-md">Kawasan Gelora Bung Karno</span>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Akses terlindungi · Role Admin</span>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 flex flex-col gap-6">
+
+        <!-- KPI Summary Strip -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-5 flex flex-col gap-1 shadow-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Acara Terjadwal</span>
+            <span id="kpi-events-count" class="font-headline text-headline-md text-admin-on-surface tabular-nums" data-design-text-token="headline-md">5 Acara</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-5 flex flex-col gap-1 shadow-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Kategori Tribun Aktif</span>
+            <span id="kpi-cats-count" class="font-headline text-headline-md text-admin-on-surface tabular-nums" data-design-text-token="headline-md">6 Kategori</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-5 flex flex-col gap-1 shadow-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Sisa Kuota Tiket GBK</span>
+            <span class="font-headline text-headline-md text-brand-deep tabular-nums" data-design-text-token="headline-md">14.250 Tiket</span>
+          </div>
+        </section>
+
+        <!-- VIEW 1: Manage Events -->
+        <section id="view-events" class="flex flex-col gap-5">
+          <!-- Page Header -->
+          <div class="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex flex-col gap-1">
+              <h1 class="font-headline text-headline-md text-admin-on-surface" data-design-text-token="headline-md">Kelola Acara</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Tambah, edit, atau hapus acara pertandingan dan konser di kawasan GBK.
+              </p>
+            </div>
+            <button type="button" onclick="openEventModal()" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Tambah Acara</span>
+            </button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="filterEventType(&#39;all&#39;, this)" data-type-filter class="px-4 py-2 rounded-lg bg-brand-blue text-light-on-primary font-label text-label-md cursor-pointer">Semua</button>
+              <button type="button" onclick="filterEventType(&#39;football&#39;, this)" data-type-filter class="px-4 py-2 rounded-lg bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface font-label text-label-md cursor-pointer">Sepak Bola</button>
+              <button type="button" onclick="filterEventType(&#39;concert&#39;, this)" data-type-filter class="px-4 py-2 rounded-lg bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface font-label text-label-md cursor-pointer">Konser</button>
+            </div>
+
+            <div class="w-full sm:w-64 flex items-center bg-light-surface-container-lowest border border-admin-outline focus-within:border-brand-blue rounded-lg px-3 py-1.5">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">search</span>
+              <input id="admin-event-search" type="search" placeholder="Cari nama acara..." oninput="renderEventsTable()" class="w-full border-0 bg-transparent px-2 py-1 font-body text-body-md text-admin-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+            </div>
+          </div>
+
+          <!-- Events Table -->
+          <div class="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-admin-outline bg-admin-surface">
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Nama Acara</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Tipe</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Tanggal</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Venue</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody" class="divide-y divide-admin-outline text-body-md">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 2: Manage Categories -->
+        <section id="view-categories" class="hidden flex-col gap-5">
+          <!-- Page Header -->
+          <div class="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex flex-col gap-1">
+              <h1 class="font-headline text-headline-md text-admin-on-surface" data-design-text-token="headline-md">Kelola Kategori Tribun</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Atur harga tiket, kuota total, dan sisa kursi untuk setiap acara di GBK.
+              </p>
+            </div>
+            <button type="button" onclick="openCategoryModal()" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Tambah Kategori</span>
+            </button>
+          </div>
+
+          <!-- Event Selector Filter -->
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <label for="cat-event-filter" class="font-label text-label-md text-admin-on-surface">Filter Acara:</label>
+              <select id="cat-event-filter" onchange="renderCategoriesTable()" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2 font-body text-body-md text-admin-on-surface focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+                <option value="all">Semua Acara</option>
+                <option value="Persija Jakarta vs Persib Bandung">Persija Jakarta vs Persib Bandung</option>
+                <option value="Konser Musik Nusantara GBK">Konser Musik Nusantara GBK</option>
+                <option value="Indonesia Open Super 1000">Indonesia Open Super 1000</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Categories Table -->
+          <div class="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-admin-outline bg-admin-surface">
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Kategori</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Harga</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Kuota (Sisa / Total)</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Acara</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="categories-tbody" class="divide-y divide-admin-outline text-body-md">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Create/Edit Event Modal -->
+  <dialog id="event-modal" class="rounded-xl p-0 border border-admin-outline shadow-xl max-w-lg w-full backdrop:bg-light-inverse-surface/60 bg-light-surface-container-lowest text-admin-on-surface">
+    <form id="event-form" onsubmit="saveEvent(event)" class="flex flex-col">
+      <header class="flex items-center justify-between px-6 py-4 border-b border-admin-outline">
+        <div class="flex flex-col">
+          <h3 id="event-modal-title" class="font-title text-title-lg text-admin-on-surface">Tambah Acara Baru</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Isi formulir di bawah ini untuk menyimpan data acara GBK.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;event-modal&#39;).close()" aria-label="Tutup" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="ev-id">
+        <div class="flex flex-col gap-1.5">
+          <label for="ev-title" class="font-label text-label-md text-admin-on-surface">Nama Acara</label>
+          <input id="ev-title" type="text" required placeholder="Misal: Indonesia vs Bahrain" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="ev-type" class="font-label text-label-md text-admin-on-surface">Tipe Acara</label>
+            <select id="ev-type" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+              <option value="football">Sepak Bola</option>
+              <option value="concert">Konser</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="ev-date" class="font-label text-label-md text-admin-on-surface">Tanggal</label>
+            <input id="ev-date" type="text" required placeholder="14 Des 2026" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="ev-venue" class="font-label text-label-md text-admin-on-surface">Venue</label>
+          <input id="ev-venue" type="text" value="Stadion Utama Gelora Bung Karno" class="rounded-lg border border-admin-outline bg-admin-surface px-3.5 py-2.5 text-body-md text-light-on-surface-variant">
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-3 px-6 py-4 border-t border-admin-outline bg-admin-surface">
+        <button type="button" onclick="document.getElementById(&#39;event-modal&#39;).close()" class="px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg cursor-pointer">
+          Simpan Acara
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Create/Edit Category Modal -->
+  <dialog id="category-modal" class="rounded-xl p-0 border border-admin-outline shadow-xl max-w-lg w-full backdrop:bg-light-inverse-surface/60 bg-light-surface-container-lowest text-admin-on-surface">
+    <form id="category-form" onsubmit="saveCategory(event)" class="flex flex-col">
+      <header class="flex items-center justify-between px-6 py-4 border-b border-admin-outline">
+        <div class="flex flex-col">
+          <h3 id="cat-modal-title" class="font-title text-title-lg text-admin-on-surface">Tambah Kategori Tribun</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Tentukan nama tribun, harga, dan total kuota tiket.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;category-modal&#39;).close()" aria-label="Tutup" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="cat-id">
+        <div class="flex flex-col gap-1.5">
+          <label for="cat-event" class="font-label text-label-md text-admin-on-surface">Acara</label>
+          <select id="cat-event" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+            <option value="Persija Jakarta vs Persib Bandung">Persija Jakarta vs Persib Bandung</option>
+            <option value="Konser Musik Nusantara GBK">Konser Musik Nusantara GBK</option>
+            <option value="Indonesia Open Super 1000">Indonesia Open Super 1000</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cat-name" class="font-label text-label-md text-admin-on-surface">Nama Kategori</label>
+          <input id="cat-name" type="text" required placeholder="Misal: VIP Barat" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="cat-price" class="font-label text-label-md text-admin-on-surface">Harga (Rp)</label>
+            <input id="cat-price" type="number" required placeholder="350000" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="cat-quota" class="font-label text-label-md text-admin-on-surface">Kuota Total</label>
+            <input id="cat-quota" type="number" required placeholder="1000" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-3 px-6 py-4 border-t border-admin-outline bg-admin-surface">
+        <button type="button" onclick="document.getElementById(&#39;category-modal&#39;).close()" class="px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg cursor-pointer">
+          Simpan Kategori
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Dialog -->
+  <dialog id="delete-modal" class="rounded-xl p-0 border border-admin-outline shadow-xl max-w-md w-full backdrop:bg-light-inverse-surface/60 bg-light-surface-container-lowest text-admin-on-surface">
+    <div class="p-6 flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <span class="w-10 h-10 rounded-full bg-admin-brand text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>
+        </span>
+        <div class="flex flex-col gap-1">
+          <h3 id="delete-modal-title" class="font-title text-title-lg text-admin-on-surface">Hapus Item?</h3>
+          <p id="delete-modal-desc" class="font-body text-body-md text-light-on-surface-variant">
+            Apakah Anda yakin ingin menghapus data ini secara permanen?
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).close()" class="px-4 py-2.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">
+          Batal
+        </button>
+        <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-lg bg-admin-brand hover:bg-danger text-light-on-primary font-label text-label-lg cursor-pointer">
+          Hapus Permanen
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="admin-toast" class="hidden fixed bottom-6 right-6 z-50 bg-light-inverse-surface text-light-inverse-on-surface px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3">
+    <span class="material-symbols-outlined text-title-lg text-brand-sky" aria-hidden="true">check_circle</span>
+    <span id="admin-toast-msg" class="font-label text-label-lg">Berhasil disimpan</span>
+  </div>
+
+  <script>
+    let eventsData = [
+      { id: 1, title: 'Persija Jakarta vs Persib Bandung', type: 'football', date: '14 Des 2026', venue: 'Stadion Utama GBK' },
+      { id: 2, title: 'Konser Musik Nusantara GBK', type: 'concert', date: '22 Des 2026', venue: 'Stadion Madya GBK' },
+      { id: 3, title: 'Kualifikasi Piala Dunia: Indonesia', type: 'football', date: '27 Des 2026', venue: 'Stadion Utama GBK' },
+      { id: 4, title: 'Indonesia Open Super 1000', type: 'football', date: '10 Nov 2026', venue: 'Istora Senayan GBK' },
+      { id: 5, title: 'Jakarta Indie Fest 2026', type: 'concert', date: '26 Okt 2026', venue: 'Plaza Timur GBK' }
+    ];
+
+    let categoriesData = [
+      { id: 1, name: 'VIP Barat', price: 750000, remaining: 320, quota: 1000, event: 'Persija Jakarta vs Persib Bandung' },
+      { id: 2, name: 'Tribun Timur', price: 200000, remaining: 1450, quota: 5000, event: 'Persija Jakarta vs Persib Bandung' },
+      { id: 3, name: 'Festival A (Standing)', price: 350000, remaining: 680, quota: 2000, event: 'Konser Musik Nusantara GBK' },
+      { id: 4, name: 'Tribun B', price: 250000, remaining: 900, quota: 1500, event: 'Konser Musik Nusantara GBK' },
+      { id: 5, name: 'VIP Tengah', price: 550000, remaining: 120, quota: 800, event: 'Indonesia Open Super 1000' },
+      { id: 6, name: 'Reguler', price: 150000, remaining: 400, quota: 2500, event: 'Indonesia Open Super 1000' }
+    ];
+
+    let currentTypeFilter = 'all';
+    let pendingDelete = null;
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('admin-toast');
+      document.getElementById('admin-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function switchAdminTab(tab) {
+      const evView = document.getElementById('view-events');
+      const catView = document.getElementById('view-categories');
+      const evBtn = document.getElementById('nav-btn-events');
+      const catBtn = document.getElementById('nav-btn-categories');
+      const navLabel = document.getElementById('nav-active-label');
+
+      if (tab === 'events') {
+        evView.classList.remove('hidden');
+        catView.classList.add('hidden');
+        catView.classList.remove('flex');
+        evBtn.className = 'flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep transition-colors duration-state-change cursor-pointer text-left';
+        catBtn.className = 'flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-admin-surface hover:text-admin-on-surface transition-colors duration-state-change cursor-pointer text-left';
+        navLabel.textContent = 'Kelola Acara';
+      } else {
+        evView.classList.add('hidden');
+        catView.classList.remove('hidden');
+        catView.classList.add('flex');
+        catBtn.className = 'flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep transition-colors duration-state-change cursor-pointer text-left';
+        evBtn.className = 'flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-admin-surface hover:text-admin-on-surface transition-colors duration-state-change cursor-pointer text-left';
+        navLabel.textContent = 'Kategori Tribun';
+      }
+    }
+
+    function filterEventType(type, btn) {
+      currentTypeFilter = type;
+      document.querySelectorAll('[data-type-filter]').forEach((b) => {
+        b.className = 'px-4 py-2 rounded-lg bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface font-label text-label-md cursor-pointer';
+      });
+      btn.className = 'px-4 py-2 rounded-lg bg-brand-blue text-light-on-primary font-label text-label-md cursor-pointer';
+      renderEventsTable();
+    }
+
+    function renderEventsTable() {
+      const tbody = document.getElementById('events-tbody');
+      const query = (document.getElementById('admin-event-search')?.value || '').trim().toLowerCase();
+      const filtered = eventsData.filter((ev) => {
+        const matchType = currentTypeFilter === 'all' || ev.type === currentTypeFilter;
+        const matchQuery = !query || ev.title.toLowerCase().includes(query) || ev.venue.toLowerCase().includes(query);
+        return matchType && matchQuery;
+      });
+
+      document.getElementById('kpi-events-count').textContent = eventsData.length + ' Acara';
+
+      tbody.innerHTML = filtered.map((ev) => `
+        <tr class="hover:bg-admin-surface transition-colors duration-state-change">
+          <td class="p-4 font-label text-label-lg text-admin-on-surface">${ev.title}</td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded-full font-label text-label-md ${ev.type === 'football' ? 'bg-brand-tint text-brand-deep' : 'bg-admin-surface text-admin-on-surface border border-admin-outline'}">
+              ${ev.type === 'football' ? 'Sepak Bola' : 'Konser'}
+            </span>
+          </td>
+          <td class="p-4 text-light-on-surface-variant tabular-nums">${ev.date}</td>
+          <td class="p-4 text-light-on-surface-variant">${ev.venue}</td>
+          <td class="p-4 text-right">
+            <div class="inline-flex items-center gap-2">
+              <button type="button" onclick="openEventModal(${ev.id})" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
+              <button type="button" onclick="confirmDelete('event', ${ev.id}, '${ev.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCategoriesTable() {
+      const tbody = document.getElementById('categories-tbody');
+      const filterEv = document.getElementById('cat-event-filter')?.value || 'all';
+      const filtered = categoriesData.filter((c) => filterEv === 'all' || c.event === filterEv);
+
+      document.getElementById('kpi-cats-count').textContent = categoriesData.length + ' Kategori';
+
+      tbody.innerHTML = filtered.map((cat) => `
+        <tr class="hover:bg-admin-surface transition-colors duration-state-change">
+          <td class="p-4 font-label text-label-lg text-admin-on-surface">${cat.name}</td>
+          <td class="p-4 font-mono text-mono-sm text-admin-on-surface tabular-nums">${formatRupiah(cat.price)}</td>
+          <td class="p-4 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${cat.remaining.toLocaleString('id-ID')} / ${cat.quota.toLocaleString('id-ID')}</td>
+          <td class="p-4 text-light-on-surface-variant">${cat.event}</td>
+          <td class="p-4 text-right">
+            <div class="inline-flex items-center gap-2">
+              <button type="button" onclick="openCategoryModal(${cat.id})" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
+              <button type="button" onclick="confirmDelete('category', ${cat.id}, '${cat.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEventModal(id) {
+      const modal = document.getElementById('event-modal');
+      if (id) {
+        const ev = eventsData.find((e) => e.id === id);
+        if (!ev) return;
+        document.getElementById('event-modal-title').textContent = 'Edit Acara';
+        document.getElementById('ev-id').value = ev.id;
+        document.getElementById('ev-title').value = ev.title;
+        document.getElementById('ev-type').value = ev.type;
+        document.getElementById('ev-date').value = ev.date;
+        document.getElementById('ev-venue').value = ev.venue;
+      } else {
+        document.getElementById('event-modal-title').textContent = 'Tambah Acara Baru';
+        document.getElementById('ev-id').value = '';
+        document.getElementById('event-form').reset();
+        document.getElementById('ev-venue').value = 'Stadion Utama Gelora Bung Karno';
+      }
+      modal.showModal();
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('ev-id').value;
+      const title = document.getElementById('ev-title').value.trim();
+      const type = document.getElementById('ev-type').value;
+      const date = document.getElementById('ev-date').value.trim();
+      const venue = document.getElementById('ev-venue').value.trim();
+
+      if (idVal) {
+        const idx = eventsData.findIndex((x) => x.id === Number(idVal));
+        if (idx !== -1) eventsData[idx] = { ...eventsData[idx], title, type, date, venue };
+        showToast('Acara berhasil diperbarui');
+      } else {
+        eventsData.unshift({ id: Date.now(), title, type, date, venue });
+        showToast('Acara baru berhasil ditambahkan');
+      }
+      document.getElementById('event-modal').close();
+      renderEventsTable();
+    }
+
+    function openCategoryModal(id) {
+      const modal = document.getElementById('category-modal');
+      if (id) {
+        const cat = categoriesData.find((c) => c.id === id);
+        if (!cat) return;
+        document.getElementById('cat-modal-title').textContent = 'Edit Kategori Tribun';
+        document.getElementById('cat-id').value = cat.id;
+        document.getElementById('cat-event').value = cat.event;
+        document.getElementById('cat-name').value = cat.name;
+        document.getElementById('cat-price').value = cat.price;
+        document.getElementById('cat-quota').value = cat.quota;
+      } else {
+        document.getElementById('cat-modal-title').textContent = 'Tambah Kategori Tribun';
+        document.getElementById('cat-id').value = '';
+        document.getElementById('category-form').reset();
+      }
+      modal.showModal();
+    }
+
+    function saveCategory(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('cat-id').value;
+      const event = document.getElementById('cat-event').value;
+      const name = document.getElementById('cat-name').value.trim();
+      const price = Number(document.getElementById('cat-price').value);
+      const quota = Number(document.getElementById('cat-quota').value);
+
+      if (idVal) {
+        const idx = categoriesData.findIndex((x) => x.id === Number(idVal));
+        if (idx !== -1) categoriesData[idx] = { ...categoriesData[idx], event, name, price, quota };
+        showToast('Kategori tribun berhasil diperbarui');
+      } else {
+        categoriesData.unshift({ id: Date.now(), event, name, price, remaining: quota, quota });
+        showToast('Kategori tribun baru ditambahkan');
+      }
+      document.getElementById('category-modal').close();
+      renderCategoriesTable();
+    }
+
+    function confirmDelete(kind, id, label) {
+      pendingDelete = { kind, id };
+      document.getElementById('delete-modal-title').textContent = kind === 'event' ? 'Hapus Acara?' : 'Hapus Kategori?';
+      document.getElementById('delete-modal-desc').textContent = `Apakah Anda yakin ingin menghapus "${label}"? Tindakan ini tidak dapat dibatalkan.`;
+      document.getElementById('delete-modal').showModal();
+    }
+
+    document.getElementById('confirm-delete-btn')?.addEventListener('click', () => {
+      if (!pendingDelete) return;
+      if (pendingDelete.kind === 'event') {
+        eventsData = eventsData.filter((e) => e.id !== pendingDelete.id);
+        renderEventsTable();
+        showToast('Acara telah dihapus');
+      } else {
+        categoriesData = categoriesData.filter((c) => c.id !== pendingDelete.id);
+        renderCategoriesTable();
+        showToast('Kategori tribun telah dihapus');
+      }
+      pendingDelete = null;
+      document.getElementById('delete-modal').close();
+    });
+
+    renderEventsTable();
+    renderCategoriesTable();
+  </script>
+
+
+</body></html>

@@ -19,6 +19,11 @@ globalThis.tailwind.config = {
         'success': '#16A34A',
         'warning': '#F59E0B',
         'danger': '#DC2626',
+        'admin-brand': '#DC2626',
+        'admin-brand-tint': '#FEF2F2',
+        'admin-surface': '#F3F4F6',
+        'admin-on-surface': '#111827',
+        'admin-outline': '#E5E7EB',
         'light-primary': '#146DFC',
         'light-on-primary': '#FFFFFF',
         'light-primary-container': '#006FFF',
@@ -152,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3 shrink-0">
-        <span class="bg-dark-surface border border-dark-outline-variant text-light-inverse-on-surface px-4 py-2 rounded-full font-label text-label-md">8 Kategori</span>
+        <span class="bg-dark-surface border border-dark-outline-variant text-light-inverse-on-surface px-4 py-2 rounded-full font-label text-label-md">9 Kategori</span>
         <span class="bg-dark-surface border border-dark-outline-variant text-light-inverse-on-surface px-4 py-2 rounded-full font-label text-label-md">Token Terpadu</span>
         <span class="bg-brand-blue text-light-on-primary px-4 py-2 rounded-full font-label text-label-md">Placeholder</span>
       </div>
@@ -792,6 +797,118 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
           </header>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. Komponen Admin Dashboard -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-8 flex flex-col gap-8 shadow-sm">
+      <div class="flex flex-col gap-1 border-b border-light-outline-variant pb-4">
+        <span class="font-label text-label-sm text-brand-deep uppercase tracking-wider">09 · Manajemen &amp; Admin</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface">Komponen Admin Dashboard</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Sidebar navigasi admin, kartu metrik KPI, tabel CRUD, dialog konfirmasi hapus, dan toast notifikasi dalam bentuk placeholder.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Admin Sidebar & KPI -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-outline">Sidebar Navigasi Admin</span>
+            <aside class="bg-light-surface border border-admin-outline rounded-xl p-4 flex flex-col gap-2">
+              <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider px-2 pb-1">Menu Manajemen</span>
+              <button type="button" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep text-left cursor-pointer">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span>
+                <span>Menu Aktif</span>
+              </button>
+              <button type="button" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-lowest text-left cursor-pointer">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
+                <span>Menu Sekunder</span>
+              </button>
+            </aside>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-outline">Kartu Metrik KPI</span>
+            <div class="bg-light-surface border border-admin-outline rounded-xl p-5 flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface-variant">Label Metrik</span>
+              <span class="font-headline text-headline-md text-admin-on-surface tabular-nums">000 Item</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRUD Table Placeholder -->
+        <div class="lg:col-span-8 flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-outline">Tabel Data CRUD (Admin Table)</span>
+          <div class="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-admin-outline bg-admin-surface">
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Kolom Utama</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Tipe</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface">Nilai</th>
+                  <th class="p-4 font-label text-label-md text-admin-on-surface text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-admin-outline text-body-md">
+                <tr class="hover:bg-admin-surface">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Item Baris 1</td>
+                  <td class="p-4"><span class="px-2.5 py-1 rounded-full font-label text-label-md bg-brand-tint text-brand-deep">Badge A</span></td>
+                  <td class="p-4 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">000 / 000</td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
+                      <button type="button" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-admin-surface">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Item Baris 2</td>
+                  <td class="p-4"><span class="px-2.5 py-1 rounded-full font-label text-label-md bg-admin-surface text-admin-on-surface border border-admin-outline">Badge B</span></td>
+                  <td class="p-4 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">000 / 000</td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
+                      <button type="button" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Dialog & Toast -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-outline">Dialog Konfirmasi Hapus (Destructive)</span>
+          <div class="border border-admin-outline rounded-xl bg-light-surface-container-lowest p-6 flex flex-col gap-4 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span class="w-10 h-10 rounded-full bg-admin-brand text-light-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>
+              </span>
+              <div class="flex flex-col gap-1">
+                <h3 class="font-title text-title-lg text-admin-on-surface">Judul Konfirmasi Hapus</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Pesan konfirmasi sebelum menghapus data secara permanen.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button type="button" class="px-4 py-2.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">Batal</button>
+              <button type="button" class="px-4 py-2.5 rounded-lg bg-admin-brand hover:bg-danger text-light-on-primary font-label text-label-lg cursor-pointer">Hapus Permanen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-outline">Toast Notifikasi</span>
+          <div class="bg-light-surface border border-admin-outline rounded-xl p-6 flex items-center justify-center">
+            <div class="bg-light-inverse-surface text-light-inverse-on-surface px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg text-brand-sky" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-lg">Pesan status aksi berhasil</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

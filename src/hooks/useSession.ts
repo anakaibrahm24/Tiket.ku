@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import {
   getSession,
   onAuthStateChange,
+  signOut,
 } from "@/features/auth/service/authService";
 
 export const useSession = () => {
@@ -39,11 +40,17 @@ export const useSession = () => {
     session?.user?.email ??
     "Pengguna";
 
+  const logout = async () => {
+    await signOut();
+    setState({ session: null, isLoading: true });
+  };
+
   return {
     isLoggedIn: !!session,
     isLoading,
     session,
     user: session?.user ?? null,
     displayName,
+    logout,
   };
 };
