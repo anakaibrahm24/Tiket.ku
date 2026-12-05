@@ -83,14 +83,16 @@ export const Navbar = ({
         </button>
         <button
           type="button"
-          onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface cursor-pointer">
+          disabled
+          aria-disabled="true"
+          className="cursor-not-allowed font-label text-label-lg text-light-outline opacity-60">
           Tentang
         </button>
         <button
           type="button"
-          onClick={() => navigate("/")}
-          className="font-label text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface cursor-pointer">
+          disabled
+          aria-disabled="true"
+          className="cursor-not-allowed font-label text-label-lg text-light-outline opacity-60">
           Bantuan
         </button>
       </nav>
@@ -100,8 +102,10 @@ export const Navbar = ({
           <>
             <button
               type="button"
+              disabled
+              aria-disabled="true"
               aria-label="Notifikasi"
-              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:bg-light-surface-container-high">
+              className="relative inline-flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-outline opacity-60">
               <span
                 className="material-symbols-outlined text-title-lg"
                 aria-hidden="true">
