@@ -75,7 +75,7 @@ const TicketPage = () => {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface print:bg-white print:px-0 print:py-0">
         <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
         <LoadingState overlay message="Memuat e-ticket..." />
       </main>
@@ -99,9 +99,9 @@ const TicketPage = () => {
   const { order, event, ticket, qrDataUrl } = view;
 
   return (
-    <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+    <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface print:bg-white print:px-0 print:py-0">
       <Navbar user={isLoggedIn} userName={displayName} userEmail={session?.user?.email} />
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 print:max-w-none">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span className="font-label text-label-md text-brand-deep">E-Tiket QR</span>
@@ -112,7 +112,7 @@ const TicketPage = () => {
           </Link>
         </div>
 
-        <section className="flex flex-col gap-6 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm lg:p-8">
+        <section className="flex flex-col gap-6 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm lg:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <div className="flex flex-wrap items-start gap-4 border-b border-light-outline-variant pb-5">
             {event.imageUrl ? (
               <img
