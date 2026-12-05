@@ -34,10 +34,16 @@ export const useSession = () => {
   }, []);
 
   const { session, isLoading } = state;
+  const displayName =
+    session?.user?.user_metadata?.full_name ??
+    session?.user?.email ??
+    "Pengguna";
+
   return {
     isLoggedIn: !!session,
     isLoading,
     session,
     user: session?.user ?? null,
+    displayName,
   };
 };
