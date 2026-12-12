@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utiils";
+import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
 
 interface BannerProps {

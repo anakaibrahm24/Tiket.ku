@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utiils";
+import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { ReactNode } from "react";
 
