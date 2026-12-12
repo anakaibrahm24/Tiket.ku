@@ -6,6 +6,7 @@ import {
   onAuthStateChange,
   signOut,
 } from "@/features/auth/service/authService";
+import { isAdmin } from "@/features/admin/auth/isAdmin";
 
 export const useSession = () => {
   const [state, setState] = useState<{
@@ -51,6 +52,7 @@ export const useSession = () => {
     session,
     user: session?.user ?? null,
     displayName,
+    isAdmin: isAdmin(session?.user ?? null),
     logout,
   };
 };
