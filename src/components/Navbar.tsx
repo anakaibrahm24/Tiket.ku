@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { signOut } from "@/features/auth/service/authService";
 
 interface NavbarProps {
+  isAdmin?: boolean;
   user?: boolean;
   userName?: string;
   userEmail?: string;
@@ -105,6 +106,14 @@ export const Navbar = ({
           className="cursor-not-allowed font-label text-label-lg text-light-outline opacity-60">
           Bantuan
         </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => navigate("/admin/events")}
+            className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer">
+            Admin
+          </button>
+        )}
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
