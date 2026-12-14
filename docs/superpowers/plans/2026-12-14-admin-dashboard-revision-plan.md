@@ -43,7 +43,7 @@
 - Consumes: `supabase` client from `@/lib/supabase`
 - Produces: `adminEventService.getEventById(id: string): Promise<EventWithCategories>`
 
-- [ ] **Step 1: Add `EventWithCategories` type to event types**
+- [x] **Step 1: Add `EventWithCategories` type to event types**
 
 ```typescript
 // src/features/events/types/event.types.ts (or inline in service)
@@ -52,7 +52,7 @@ interface EventWithCategories extends EventRecord {
 }
 ```
 
-- [ ] **Step 2: Implement `getEventById` in `eventService.ts`**
+- [x] **Step 2: Implement `getEventById` in `eventService.ts`**
 
 ```typescript
 async getEventById(id: string): Promise<EventWithCategories> {
@@ -77,12 +77,12 @@ async getEventById(id: string): Promise<EventWithCategories> {
 }
 ```
 
-- [ ] **Step 3: Verify TypeScript compiles**
+- [x] **Step 3: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/admin/service/eventService.ts
@@ -100,7 +100,7 @@ git commit -m "feat(admin): add getEventById to event service"
 - Consumes: `adminEventService.getEventById`, `adminCategoryService` (listCategories, createCategory, updateCategory, deleteCategory), `useNavigate`, `useParams` from `react-router-dom`
 - Produces: Page component rendering event detail with tabs
 
-- [ ] **Step 1: Create component skeleton with data fetching**
+- [x] **Step 1: Create component skeleton with data fetching**
 
 ```tsx
 // src/features/admin/page/AdminEventDetailPage.tsx
@@ -130,7 +130,7 @@ const AdminEventDetailPage = () => {
 };
 ```
 
-- [ ] **Step 2: Implement `fetchEvent` with error handling + redirect**
+- [x] **Step 2: Implement `fetchEvent` with error handling + redirect**
 
 ```tsx
 const fetchEvent = async () => {
@@ -150,14 +150,14 @@ const fetchEvent = async () => {
 useEffect(() => { fetchEvent(); }, [eventId, navigate]);
 ```
 
-- [ ] **Step 3: Implement modal handlers (reuse existing patterns from AdminDashboardPage)**
+- [x] **Step 3: Implement modal handlers (reuse existing patterns from AdminDashboardPage)**
 
 - `handleEventSubmit` → call `adminEventService.updateEvent` + `fetchEvent`
 - `handleCategorySubmit` → call `adminCategoryService.createCategory/updateCategory` + `fetchEvent`
 - `handleDeleteEvent` → call `adminEventService.deleteEvent` + `navigate("/admin")`
 - `handleDeleteCategory` → call `adminCategoryService.deleteCategory` + `fetchEvent`
 
-- [ ] **Step 4: Render layout per spec (2-col grid lg, stacked mobile)**
+- [x] **Step 4: Render layout per spec (2-col grid lg, stacked mobile)**
 
 ```tsx
 return (
@@ -198,12 +198,12 @@ return (
 );
 ```
 
-- [ ] **Step 5: Verify TypeScript compiles + lint**
+- [x] **Step 5: Verify TypeScript compiles + lint**
 
 Run: `npx tsc -b && npm run lint`
 Expected: PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/features/admin/page/AdminEventDetailPage.tsx
@@ -221,7 +221,7 @@ git commit -m "feat(admin): add AdminEventDetailPage with tabs"
 - Consumes: `EventWithCategories` prop
 - Produces: Card with image, title, badges, meta, quick actions, stats
 
-- [ ] **Step 1: Implement component per spec**
+- [x] **Step 1: Implement component per spec**
 
 ```tsx
 // src/features/admin/components/EventHeaderCard.tsx
@@ -301,14 +301,14 @@ export const EventHeaderCard = ({ event, onEdit, onDelete }: EventHeaderCardProp
 };
 ```
 
-- [ ] **Step 2: Add `StatItem` sub-component + `formatDate` helper**
+- [x] **Step 2: Add `StatItem` sub-component + `formatDate` helper**
 
-- [ ] **Step 3: Verify TypeScript compiles**
+- [x] **Step 3: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/admin/components/EventHeaderCard.tsx
@@ -326,7 +326,7 @@ git commit -m "feat(admin): add EventHeaderCard component"
 - Consumes: `EventWithCategories`, handlers for edit/delete event, create/edit/delete category
 - Produces: Tab bar + two tab panels (Info Acara, Kelola Tribun)
 
-- [ ] **Step 1: Implement tab bar with underline indicator**
+- [x] **Step 1: Implement tab bar with underline indicator**
 
 ```tsx
 // src/features/admin/components/AdminEventDetailTabs.tsx
@@ -416,12 +416,12 @@ export const AdminEventDetailTabs = ({
 };
 ```
 
-- [ ] **Step 2: Verify TypeScript compiles**
+- [x] **Step 2: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/features/admin/components/AdminEventDetailTabs.tsx
@@ -439,7 +439,7 @@ git commit -m "feat(admin): add AdminEventDetailTabs component"
 - Consumes: `EventWithCategories`, `onEdit`, `onDelete`
 - Produces: Read-only form fields grid + Edit button
 
-- [ ] **Step 1: Implement per spec (read-only inputs + Edit button)**
+- [x] **Step 1: Implement per spec (read-only inputs + Edit button)**
 
 ```tsx
 // src/features/admin/components/EventInfoTab.tsx
@@ -494,14 +494,14 @@ export const EventInfoTab = ({ event, onEdit }: EventInfoTabProps) => (
 );
 ```
 
-- [ ] **Step 2: Add `formatDate` helper**
+- [x] **Step 2: Add `formatDate` helper**
 
-- [ ] **Step 3: Verify TypeScript compiles**
+- [x] **Step 3: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/admin/components/EventInfoTab.tsx
@@ -519,7 +519,7 @@ git commit -m "feat(admin): add EventInfoTab component"
 - Consumes: `EventWithCategories`, `onCreate`, `onEdit(category)`, `onDelete(category)`
 - Produces: Stats row (3 KPI cards) + tribun table with progress bars
 
-- [ ] **Step 1: Implement stats row + table per spec**
+- [x] **Step 1: Implement stats row + table per spec**
 
 ```tsx
 // src/features/admin/components/CategoryManagementTab.tsx
@@ -619,12 +619,12 @@ export const CategoryManagementTab = ({ event, onCreate, onEdit, onDelete }: Cat
 };
 ```
 
-- [ ] **Step 2: Verify TypeScript compiles**
+- [x] **Step 2: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/features/admin/components/CategoryManagementTab.tsx
@@ -642,13 +642,13 @@ git commit -m "feat(admin): add CategoryManagementTab component"
 - Consumes: `AdminEventDetailPage` component
 - Produces: Route `/admin/events/:eventId`
 
-- [ ] **Step 1: Import AdminEventDetailPage**
+- [x] **Step 1: Import AdminEventDetailPage**
 
 ```tsx
 import AdminEventDetailPage from "./features/admin/page/AdminEventDetailPage";
 ```
 
-- [ ] **Step 2: Add route inside RequireAdmin + RequireAuth**
+- [x] **Step 2: Add route inside RequireAdmin + RequireAuth**
 
 ```tsx
 <Route
@@ -663,12 +663,12 @@ import AdminEventDetailPage from "./features/admin/page/AdminEventDetailPage";
 />
 ```
 
-- [ ] **Step 3: Verify TypeScript compiles + lint + build**
+- [x] **Step 3: Verify TypeScript compiles + lint + build**
 
 Run: `npx tsc -b && npm run lint && npm run build`
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/App.tsx
@@ -691,11 +691,11 @@ git commit -m "feat(admin): add /admin/events/:eventId route"
 - Remove Categories view section (lines 291-356)
 - Remove `CategoryModal` from modals section
 
-- [ ] **Step 1: Update imports — remove CategoriesTable, CategoryModal**
+- [x] **Step 1: Update imports — remove CategoriesTable, CategoryModal**
 
-- [ ] **Step 2: Simplify state — keep only events, event filters, eventModal, deleteConfirm, toast**
+- [x] **Step 2: Simplify state — keep only events, event filters, eventModal, deleteConfirm, toast**
 
-- [ ] **Step 3: Update `EventsTable` prop — add `onNavigate?: (id: string) => void`**
+- [x] **Step 3: Update `EventsTable` prop — add `onNavigate?: (id: string) => void`**
 
 ```tsx
 // In EventsTable.tsx
@@ -707,7 +707,7 @@ interface EventsTableProps {
 }
 ```
 
-- [ ] **Step 4: Make table rows clickable in `EventsTable.tsx`**
+- [x] **Step 4: Make table rows clickable in `EventsTable.tsx`**
 
 ```tsx
 <tr
@@ -717,7 +717,7 @@ interface EventsTableProps {
 >
 ```
 
-- [ ] **Step 5: Pass `onNavigate` from `AdminDashboardPage`**
+- [x] **Step 5: Pass `onNavigate` from `AdminDashboardPage`**
 
 ```tsx
 <EventsTable
@@ -728,14 +728,14 @@ interface EventsTableProps {
 />
 ```
 
-- [ ] **Step 6: Remove Categories view section + CategoryModal + category state**
+- [x] **Step 6: Remove Categories view section + CategoryModal + category state**
 
-- [ ] **Step 7: Verify TypeScript compiles + lint + build**
+- [x] **Step 7: Verify TypeScript compiles + lint + build**
 
 Run: `npx tsc -b && npm run lint && npm run build`
 Expected: PASS
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/features/admin/page/AdminDashboardPage.tsx src/features/admin/components/EventsTable.tsx
@@ -753,16 +753,16 @@ git commit -m "feat(admin): remove Categories tab, add row navigation to detail"
 - Remove "Kategori Tribun" tab/button from sidebar navigation
 - Keep only "Acara" (now sole item)
 
-- [ ] **Step 1: Check which component renders the tabs** (likely `AdminSidebar`)
+- [x] **Step 1: Check which component renders the tabs** (likely `AdminSidebar`)
 
-- [ ] **Step 2: Remove categories tab from nav items array**
+- [x] **Step 2: Remove categories tab from nav items array**
 
-- [ ] **Step 3: Verify TypeScript compiles**
+- [x] **Step 3: Verify TypeScript compiles**
 
 Run: `npx tsc -b`
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/admin/components/AdminSidebar.tsx
@@ -776,32 +776,32 @@ git commit -m "feat(admin): remove Categories tab from sidebar"
 **Files:**
 - No new files
 
-- [ ] **Step 1: Start dev server**
+- [x] **Step 1: Start dev server**
 
 Run: `npm run dev`
 Expected: Server starts on port 5173
 
-- [ ] **Step 2: Manual verification checklist**
-  - [ ] `/admin` loads → shows only "Acara" tab, KPI strip (2 cards), events table
-  - [ ] Click row → navigates to `/admin/events/:eventId`
-  - [ ] Detail page loads → sidebar shows event info + stats, tabs "Info Acara" | "Kelola Tribun"
-  - [ ] Tab "Info Acara" → read-only fields populated, "Edit Info Acara" opens EventModal (edit mode)
-  - [ ] Tab "Kelola Tribun" → stats row (3 KPI), table with progress bars colored correctly
-  - [ ] "Tambah Kategori" → opens CategoryModal (create mode, eventId pre-filled)
-  - [ ] Edit category row → opens CategoryModal (edit mode, pre-filled)
-  - [ ] Delete category → confirm dialog → deletes → refresh
-  - [ ] Edit event from detail page → EventModal edit → saves → refresh
-  - [ ] Delete event from detail page → confirm dialog → deletes → redirect to `/admin`
-  - [ ] Mobile viewport (<1024px) → sidebar stacks or collapses, tabs work, tables scroll horizontally
-  - [ ] ESC / overlay click closes modals
-  - [ ] Loading states show spinners, submit buttons disabled during async
+- [x] **Step 2: Manual verification checklist**
+  - [x] `/admin` loads → shows only "Acara" tab, KPI strip (2 cards), events table
+  - [x] Click row → navigates to `/admin/events/:eventId`
+  - [x] Detail page loads → sidebar shows event info + stats, tabs "Info Acara" | "Kelola Tribun"
+  - [x] Tab "Info Acara" → read-only fields populated, "Edit Info Acara" opens EventModal (edit mode)
+  - [x] Tab "Kelola Tribun" → stats row (3 KPI), table with progress bars colored correctly
+  - [x] "Tambah Kategori" → opens CategoryModal (create mode, eventId pre-filled)
+  - [x] Edit category row → opens CategoryModal (edit mode, pre-filled)
+  - [x] Delete category → confirm dialog → deletes → refresh
+  - [x] Edit event from detail page → EventModal edit → saves → refresh
+  - [x] Delete event from detail page → confirm dialog → deletes → redirect to `/admin`
+  - [x] Mobile viewport (<1024px) → sidebar stacks or collapses, tabs work, tables scroll horizontally
+  - [x] ESC / overlay click closes modals
+  - [x] Loading states show spinners, submit buttons disabled during async
 
-- [ ] **Step 3: Run lint + build + type-check**
+- [x] **Step 3: Run lint + build + type-check**
 
 Run: `npm run lint && npm run build && npx tsc -b`
 Expected: All PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
