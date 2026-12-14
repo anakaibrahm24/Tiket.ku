@@ -1,6 +1,11 @@
 # Plan: F-13 Admin Dashboard (v1.1)
 
 **Branch:** feat/f-13-admin-dashboard
+> **Status 2026-12-12:** belum selesai, dan bukan hanya QA.
+> `npx tsc -b` gagal di `src/features/admin/page/EventsPage.tsx` (sintaks Zod resolver),
+> `npm run lint` gagal 64 error (mayoritas `src/features/admin`), dan halaman admin belum
+> terdaftar di `src/App.tsx` sehingga tidak bisa diakses. `npm run build` lulus karena
+> `vite build` tidak menjalankan type-check.
 
 ---
 

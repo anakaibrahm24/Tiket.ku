@@ -29,6 +29,15 @@
 - Test otomatis belum dikonfigurasi. Verifikasi pakai `npx tsc -b`, `npm run lint`, `npm run build`, dan manual QA.
 - `ponytail:` Vitest/RTL tidak ditambahkan sekarang; tambahkan saat harness test tersedia.
 
+## Status
+
+Diperbarui 2026-12-12: **tidak dijalankan**, plan usang. Kode aktual menyimpang:
+`src/lib/utiils.ts` masih typo, `matches/types/matches.ts` tidak ada (tipe tetap di
+`matchesPayload.ts`, `matchesPayload.types.ts`, dan `components/matchesProps.ts`), komponen
+home tidak dipindah ke `features/home/components`, `src/features/users/` dan
+`src/services/userService.ts` masih ada, dan script `build` tetap `vite build`.
+Sebagian tujuan tercapai lewat plan lain; sisa pekerjaan butuh plan baru.
+
 ## Review Focus
 
 - Modul tipe match yang hilang → Task 3 verifikasi `npx tsc -b` harus kehilangan error `TS2307` related `matchesPayload`.
