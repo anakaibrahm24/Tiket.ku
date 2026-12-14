@@ -35,6 +35,9 @@ const AdminEventDetailPage = () => {
   const [event, setEvent] = useState<EventWithCategories | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Mobile sidebar drawer
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   // Modals
   const [eventModal, setEventModal] = useState<{
     open: boolean;
@@ -183,13 +186,32 @@ const AdminEventDetailPage = () => {
 
       {/* Page Content */}
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8">
-        {/* Breadcrumb */}
+        {/* Breadcrumb with back button and mobile drawer toggle */}
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 font-label text-label-md text-light-on-surface-variant">
-          <Link to="/admin" className="text-brand-blue hover:text-brand-deep transition-colors duration-state-change">
+          <button
+            type="button"
+            onClick={() => navigate("/admin")}
+            className="flex items-center gap-1.5 text-brand-blue hover:text-brand-deep transition-colors duration-state-change lg:hidden"
+            aria-label="Kembali ke daftar acara"
+          >
+            <span className="material-symbols-outlined text-lg">arrow_back</span>
+            <span>Kembali</span>
+          </button>
+          <Link to="/admin" className="hidden lg:inline-flex text-brand-blue hover:text-brand-deep transition-colors duration-state-change">
             Acara
           </Link>
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" className="hidden lg:inline">/</span>
           <span className="text-light-on-surface truncate max-w-[300px]">{event.title}</span>
+          {/* Mobile sidebar toggle */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="ml-auto lg:hidden p-2 rounded-lg hover:bg-light-surface-container transition-colors duration-state-change"
+            aria-label="Buka detail acara"
+            aria-expanded={sidebarOpen}
+          >
+            <span className="material-symbols-outlined text-lg text-light-on-surface">info</span>
+          </button>
         </nav>
 
         {/* 2-Column Grid */}
@@ -214,6 +236,42 @@ const AdminEventDetailPage = () => {
             />
           </section>
         </div>
+
+        {/* Mobile Sidebar Drawer */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-50 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="drawer-title"
+          >
+            {/* Overlay */}
+            <div
+              className="fixed inset-0 bg-light-inverse-surface/60"
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+            />
+            {/* Drawer Panel */}
+            <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-light-surface-container-lowest border-l border-light-outline-variant shadow-lg overflow-y-auto duration-surface-enter ease-surface-enter">
+              <div className="p-4 border-b border-light-outline-variant">
+                <h2 id="drawer-title" className="font-headline text-title-lg text-admin-on-surface">Detail Acara</h2>
+              </div>
+              <EventHeaderCard
+                event={event}
+                onEdit={() => {
+                  openEventModal(event);
+                  setSidebarOpen(false);
+                }}
+                onDelete={() => {
+                  confirmDelete("event", event.id, event.title);
+                  setSidebarOpen(false);
+                }}
+                showBackButton
+                onBack={() => setSidebarOpen(false)}
+              />
+            </div>
+          </div>
+        )}
       </main>
 
       {/* Modals */}

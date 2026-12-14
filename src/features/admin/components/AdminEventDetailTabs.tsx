@@ -61,9 +61,9 @@ export const AdminEventDetailTabs = ({
   const totalRemaining = event.categories.reduce((sum, c) => sum + c.remaining, 0);
 
   return (
-    <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-sm">
-      {/* Tab Bar */}
-      <nav role="tablist" className="flex border-b border-light-outline-variant" aria-label="Detail Acara">
+    <>
+      {/* Tab Bar - standalone at top per spec §4.4 */}
+      <nav role="tablist" className="flex border-b border-light-outline-variant mb-6" aria-label="Detail Acara">
         <button
           role="tab"
           id="tab-info"
@@ -96,10 +96,16 @@ export const AdminEventDetailTabs = ({
         </button>
       </nav>
 
-      {/* Tab Panels */}
-      <div className="p-6" role="tabpanel" aria-labelledby="tab-info" id="panel-info" hidden={activeTab !== "info"}>
+      {/* Tab Panels - each in its own card per spec */}
+      <div
+        role="tabpanel"
+        aria-labelledby="tab-info"
+        id="panel-info"
+        hidden={activeTab !== "info"}
+        className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 animate-fade-in"
+      >
         {activeTab === "info" && (
-          <div className="space-y-5 animate-fade-in">
+          <div className="space-y-5">
             {/* Read-only fields grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Nama Acara */}
@@ -206,14 +212,14 @@ export const AdminEventDetailTabs = ({
       </div>
 
       <div
-        className="p-6"
         role="tabpanel"
         aria-labelledby="tab-tribun"
         id="panel-tribun"
         hidden={activeTab !== "tribun"}
+        className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 animate-fade-in"
       >
         {activeTab === "tribun" && (
-          <div className="space-y-6 animate-fade-in">
+          <div className="space-y-6">
             {/* Toolbar */}
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-title-lg text-admin-on-surface">Kelola Tribun</h2>
@@ -320,9 +326,7 @@ export const AdminEventDetailTabs = ({
           </div>
         )}
       </div>
-
-
-    </div>
+    </>
   );
 };
 

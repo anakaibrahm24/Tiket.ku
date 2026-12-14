@@ -4,6 +4,8 @@ interface EventHeaderCardProps {
   event: EventWithCategories;
   onEdit: () => void;
   onDelete: () => void;
+  showBackButton?: boolean;
+  onBack?: () => void;
 }
 
 function formatDate(iso: string): string {
@@ -57,7 +59,7 @@ function StatItem({ label, value, variant }: StatItemProps) {
   );
 }
 
-export function EventHeaderCard({ event, onEdit, onDelete }: EventHeaderCardProps) {
+export function EventHeaderCard({ event, onEdit, onDelete, showBackButton, onBack }: EventHeaderCardProps) {
   const totalQuota = event.categories.reduce((sum, c) => sum + c.quota, 0);
   const remainingTickets = event.categories.reduce(
     (sum, c) => sum + c.quota - c.sold,
@@ -69,6 +71,19 @@ export function EventHeaderCard({ event, onEdit, onDelete }: EventHeaderCardProp
 
   return (
     <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 shadow-md space-y-4">
+      {/* Back button for mobile drawer context */}
+      {showBackButton && onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex items-center gap-1.5 font-label text-label-md text-brand-blue hover:text-brand-deep transition-colors duration-state-change"
+          aria-label="Kembali"
+        >
+          <span className="material-symbols-outlined text-lg">arrow_back</span>
+          <span>Kembali</span>
+        </button>
+      )}
+
       {/* Image + Title + Badges */}
       <div className="flex items-start gap-4">
         <div
