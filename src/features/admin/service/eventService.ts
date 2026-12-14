@@ -1,18 +1,9 @@
 import type { EventRecord } from "@/features/events/types/event.types";
+import type { AdminEventInput } from "@/features/admin/schemas/adminSchemas";
+
+const toDbImageUrl = (v: string) => (v === "" ? null : v);
 import { supabase } from "@/lib/supabase";
 import { mapAdminError } from "./errorMapper";
-
-interface EventFormData {
-  title: string;
-  subtitle: string;
-  event_date: string;
-  event_time: string;
-  time_zone: string;
-  venue: string;
-  description: string;
-  image_url: string | null;
-  type: "football" | "concert";
-}
 
 interface EventRow {
   id: string;
@@ -40,7 +31,7 @@ const mapEvent = (row: EventRow): EventRecord => ({
   description: row.description,
   imageUrl: row.image_url,
   createdAt: row.created_at,
-  categories: [], // admin page may not need categories initially
+  categories: [],
 });
 
 export const adminEventService = {
@@ -54,18 +45,18 @@ export const adminEventService = {
     return (data as EventRow[]).map(mapEvent);
   },
 
-  async createEvent(input: EventFormData): Promise<EventRecord> {
+  async createEvent(input: AdminEventInput): Promise<EventRecord> {
     const { data, error } = await supabase
       .from("events")
       .insert({
         title: input.title,
         subtitle: input.subtitle,
-        event_date: input.event_date,
-        event_time: input.event_time,
-        time_zone: input.time_zone,
+        event_date: input.eventDate,
+        event_time: input.eventTime,
+        time_zone: input.timeZone,
         venue: input.venue,
         description: input.description,
-        image_url: input.image_url,
+        image_url: toDbImageUrl(input.imageUrl),
         type: input.type,
       })
       .select()
@@ -74,18 +65,18 @@ export const adminEventService = {
     return mapEvent(data as EventRow);
   },
 
-  async updateEvent(id: string, input: EventFormData): Promise<EventRecord> {
+  async updateEvent(id: string, input: AdminEventInput): Promise<EventRecord> {
     const { data, error } = await supabase
       .from("events")
       .update({
         title: input.title,
         subtitle: input.subtitle,
-        event_date: input.event_date,
-        event_time: input.event_time,
-        time_zone: input.time_zone,
+        event_date: input.eventDate,
+        event_time: input.eventTime,
+        time_zone: input.timeZone,
         venue: input.venue,
         description: input.description,
-        image_url: input.image_url,
+        image_url: toDbImageUrl(input.imageUrl),
         type: input.type,
       })
       .eq("id", id)

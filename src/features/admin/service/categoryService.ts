@@ -1,12 +1,7 @@
 import type { EventCategoryRecord } from "@/features/events/types/event.types";
+import type { AdminCategoryInput } from "@/features/admin/schemas/adminSchemas";
 import { supabase } from "@/lib/supabase";
 import { mapAdminError } from "./errorMapper";
-
-interface CategoryFormData {
-  name: string;
-  price: number;
-  quota: number;
-}
 
 interface CategoryRow {
   id: string;
@@ -39,7 +34,7 @@ export const adminCategoryService = {
     return (data as CategoryRow[]).map(mapCategory);
   },
 
-  async createCategory(eventId: string, input: CategoryFormData): Promise<EventCategoryRecord> {
+  async createCategory(eventId: string, input: AdminCategoryInput): Promise<EventCategoryRecord> {
     const { data, error } = await supabase
       .from("ticket_categories")
       .insert({
@@ -55,7 +50,7 @@ export const adminCategoryService = {
     return mapCategory(data as CategoryRow);
   },
 
-  async updateCategory(id: string, input: CategoryFormData): Promise<EventCategoryRecord> {
+  async updateCategory(id: string, input: AdminCategoryInput): Promise<EventCategoryRecord> {
     const { data, error } = await supabase
       .from("ticket_categories")
       .update({
