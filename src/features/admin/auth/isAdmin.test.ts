@@ -13,6 +13,8 @@ describe("isAdmin", () => {
     {},
     { app_metadata: {} },
     { app_metadata: { role: "Admin" } },
+    { app_metadata: { role: "ADMIN" } },
+    { app_metadata: { role: "user" } },
     { app_metadata: { role: ["admin"] } },
   ])("rejects %o", (value) => {
     expect(isAdmin(value as never)).toBe(false);

@@ -1,23 +1,27 @@
-import { Outlet, Navigate, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+
+import LoadingState from "@/components/LoadingState";
 import { useSession } from "@/hooks/useSession";
 
-const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isLoggedIn, isLoading, user } = useSession();
+const RequireAdmin = ({ children }: { children: ReactNode }) => {
+  const { isLoading, isLoggedIn, isAdmin } = useSession();
   const location = useLocation();
 
   if (isLoading) {
-    return <Navigate to="/loading" state={{ from: location }} replace />;
+    return <LoadingState overlay message="Memuat sesi..." />;
   }
 
-  if (!isLoggedIn || !user?.app_metadata?.role) {
+  if (!isLoggedIn) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (user.app_metadata.role !== "admin") {
+  if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
 
-  return <Outlet>{children}</Outlet>;
+  return <>{children}</>;
 };
 
 export { RequireAdmin };
+export default RequireAdmin;
