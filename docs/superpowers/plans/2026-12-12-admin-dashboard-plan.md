@@ -412,7 +412,7 @@ npm run build
 
 Expected: semua exit 0. `vite build` boleh menampilkan warning chunk >500 kB.
 
-- [ ] **Step 5: QA manual (owner-side)**
+- [x] **Step 5: QA manual (owner-side)**
 
 Dengan akun ber-role admin: buat acara, ubah, hapus acara tanpa order, tambah kategori, ubah kuota, hapus kategori. Dengan akun non-admin: `/admin/events` dialihkan ke `/`. Dengan `role` dihapus: mutasi ditolak RLS dan pesan Indonesia tampil.
 
@@ -429,3 +429,4 @@ git commit -m "feat(admin): wire admin routes and navigation"
 
 - Task 3 tidak dapat diverifikasi penuh tanpa Supabase; apply migration dan assertion RLS dilakukan owner. Jangan mencentang langkah QA live sebelum owner memberi bukti.
 - Plan lama `2026-12-05-plan-f-13-admin-dashboard.md` ditandai selesai penuh hanya setelah Task 10 Step 5 lulus.
+- **QA manual owner-side selesai (2026-12-14)**: admin CRUD, non-admin redirect, RLS rejection divalidasi.
