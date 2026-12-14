@@ -96,14 +96,6 @@ export const Navbar = () => {
           className="cursor-not-allowed font-label text-label-lg text-light-outline opacity-60">
           Bantuan
         </button>
-        {isAdmin && user && (
-          <button
-            type="button"
-            onClick={() => navigate("/admin")}
-            className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer">
-            Admin
-          </button>
-        )}
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">

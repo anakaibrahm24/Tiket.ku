@@ -1,0 +1,16 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-14-admin-dashboard-redesign-plan.md
+
+Task 1: complete (commit fe955a9, build: success)
+Task 2: complete (commit d2ee9be, build: success, tsc: pre-existing error in RequireAdmin.test.tsx)
+Task 3: complete (commit 2625249, build: success)
+Task 4: complete (commit e31de1b, build: success)
+Task 5: complete (commit e49a897, build: success)
+Task 6: complete (commit c3b3824, build: success)
+Task 7: complete (commit d1a80dd, build: success)
+Task 8: complete (commit 3ff3e19, build: success)
+Task 9: complete (commit e30a3ab, build: success)
+Task 10: complete (commit 3c9266a, build: success)
+Task 11: complete (commit 88b1683, build: success)
+Task 12: complete (commit 800e038, build: success)
+Task 13: complete (verified EventCategoryRecord has eventId)
+Task 14: complete (commit c9065d6, lint: pass, build: pass, tsc: pass)

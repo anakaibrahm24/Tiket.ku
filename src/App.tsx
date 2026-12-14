@@ -12,6 +12,7 @@ import CheckoutPage from "./features/checkout/page/CheckoutPage";
 import TicketPage from "./features/tickets/page/TicketPage";
 import OrderHistoryPage from "./features/orders/page/OrderHistoryPage";
 import AdminDashboardPage from "./features/admin/page/AdminDashboardPage";
+import AdminEventDetailPage from "./features/admin/page/AdminEventDetailPage";
 
 function App() {
   return (
@@ -60,8 +61,14 @@ function App() {
         />
         <Route path="/admin/events" element={<Navigate to="/admin" replace />} />
         <Route
-          path="/admin/events/:eventId/categories"
-          element={<Navigate to="/admin" replace />}
+          path="/admin/events/:eventId"
+          element={
+            <RequireAdmin>
+              <RequireAuth>
+                <AdminEventDetailPage />
+              </RequireAuth>
+            </RequireAdmin>
+          }
         />
       </Routes>
     </Router>

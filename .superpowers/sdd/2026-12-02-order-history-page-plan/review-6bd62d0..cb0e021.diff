@@ -1,0 +1,90 @@
+﻿# Review package: 6bd62d0..cb0e021
+
+## Commits
+cb0e021 feat(orders): add order history hook
+
+## Files changed
+ src/features/orders/hooks/useOrderHistory.ts | 74 ++++++++++++++++++++++++++++
+ 1 file changed, 74 insertions(+)
+
+## Diff
+diff --git a/src/features/orders/hooks/useOrderHistory.ts b/src/features/orders/hooks/useOrderHistory.ts
+new file mode 100644
+index 0000000..8d46e01
+--- /dev/null
++++ b/src/features/orders/hooks/useOrderHistory.ts
+@@ -0,0 +1,74 @@
++import { useEffect, useState } from "react";
++
++import { getEventsByIds } from "@/features/events/service/eventService";
++import { getOrders } from "@/features/orders/service/orderService";
++import type { OrderHistoryItem } from "@/features/orders/types/orderHistory.types";
++import { getTicketsByOrderIds } from "@/features/tickets/service/ticketService";
++
++interface OrderHistoryResult {
++  items: OrderHistoryItem[];
++  isLoading: boolean;
++  error: string | null;
++}
++
++export const useOrderHistory = (enabled: boolean): OrderHistoryResult => {
++  const [items, setItems] = useState<OrderHistoryItem[]>([]);
++  const [isLoading, setIsLoading] = useState(enabled);
++  const [error, setError] = useState<string | null>(null);
++
++  useEffect(() => {
++    if (!enabled) {
++      setItems([]);
++      setError(null);
++      setIsLoading(false);
++      return;
++    }
++
++    let active = true;
++    setIsLoading(true);
++    setError(null);
++
++    const load = async () => {
++      try {
++        const orders = await getOrders();
++        if (!active) return;
++
++        const eventIds = [...new Set(orders.map((order) => order.eventId))];
++        const orderIds = [...new Set(orders.map((order) => order.id))];
++
++        const [events, tickets] = await Promise.all([
++          getEventsByIds(eventIds),
++          getTicketsByOrderIds(orderIds),
++        ]);
++        if (!active) return;
++
++        const eventsById = new Map(events.map((event) => [event.id, event]));
++        const orderIdsWithTicket = new Set(tickets.map((ticket) => ticket.orderId));
++
++        setItems(
++          orders.map((order) => ({
++            order,
++            event: eventsById.get(order.eventId) ?? null,
++            hasTicket: orderIdsWithTicket.has(order.id),
++          })),
++        );
++      } catch (caught) {
++        if (active) {
++          setError(caught instanceof Error ? caught.message : "Gagal memuat riwayat pesanan.");
++          setItems([]);
++        }
++      } finally {
++        if (active) setIsLoading(false);
++      }
++    };
++
++    void load();
++    return () => {
++      active = false;
++    };
++  }, [enabled]);
++
++  if (!enabled) return { items: [], isLoading: false, error: null };
++
++  return { items, isLoading, error };
++};

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Acara - Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Colors */
+      --color-brand-blue: #146DFC;
+      --color-brand-hover: #006FFF;
+      --color-brand-deep: #0056EC;
+      --color-brand-sky: #BADFFF;
+      --color-brand-tint: #DEF1FF;
+      --color-accent: #F97316;
+      --color-success: #16A34A;
+      --color-warning: #F59E0B;
+      --color-danger: #DC2626;
+      --color-light-primary: #146DFC;
+      --color-light-on-primary: #FFFFFF;
+      --color-light-primary-container: #006FFF;
+      --color-light-on-primary-container: #070707;
+      --color-light-secondary: #0891B2;
+      --color-light-on-secondary: #1E1E1E;
+      --color-light-secondary-container: #DEF1FF;
+      --color-light-on-secondary-container: #0056EC;
+      --color-light-background: #FFFFFF;
+      --color-light-on-background: #27272A;
+      --color-light-surface: #F7F8F7;
+      --color-light-surface-dim: #EDEEF0;
+      --color-light-surface-bright: #FFFFFF;
+      --color-light-surface-container-lowest: #FFFFFF;
+      --color-light-surface-container-low: #F7F8F7;
+      --color-light-surface-container: #F2F2F3;
+      --color-light-surface-container-high: #EDEEF0;
+      --color-light-on-surface: #27272A;
+      --color-light-surface-variant: #F2F2F3;
+      --color-light-on-surface-variant: #606169;
+      --color-light-outline: #71717A;
+      --color-light-outline-variant: #E2E8F0;
+      --color-light-inverse-surface: #020918;
+      --color-light-inverse-on-surface: #FFFFFF;
+      --color-admin-brand: #DC2626;
+      --color-admin-brand-tint: #FEF2F2;
+      --color-admin-surface: #F3F4F6;
+      --color-admin-on-surface: #111827;
+      --color-admin-outline: #E5E7EB;
+      
+      /* Fonts */
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      
+      /* Spacing */
+      --spacing-gutter-xs: 4px;
+      --spacing-gutter-sm: 8px;
+      --spacing-gutter-md: 16px;
+      --spacing-gutter-lg: 24px;
+      --spacing-gutter-xl: 32px;
+      --spacing-section: 56px;
+      --spacing-page-margin: 64px;
+      
+      /* Radius */
+      --radius-sm: 12px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+      
+      /* Shadows */
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--color-light-surface); color: var(--color-light-on-surface); line-height: 1.5; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-block; line-height: 1; }
+    
+    /* Typography */
+    .font-display { font-family: var(--font-display); }
+    .font-body { font-family: var(--font-sans); }
+    .text-display-lg { font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -1.5px; }
+    .text-headline-md { font-size: 24px; line-height: 32px; font-weight: 600; }
+    .text-title-lg { font-size: 18px; line-height: 24px; font-weight: 600; }
+    .text-title-md { font-size: 16px; line-height: 22px; font-weight: 600; }
+    .text-body-lg { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: -0.16px; }
+    .text-body-md { font-size: 14px; line-height: 20px; font-weight: 400; }
+    .text-label-lg { font-size: 14px; line-height: 20px; font-weight: 600; }
+    .text-label-md { font-size: 12px; line-height: 16px; font-weight: 500; }
+    .text-mono-md { font-size: 16px; line-height: 22px; font-weight: 700; font-family: var(--font-sans); }
+    .text-mono-sm { font-size: 12px; line-height: 16px; font-weight: 500; font-family: var(--font-sans); }
+    
+    /* Colors */
+    .bg-light-surface { background: var(--color-light-surface); }
+    .bg-light-surface-container-lowest { background: var(--color-light-surface-container-lowest); }
+    .bg-light-surface-container { background: var(--color-light-surface-container); }
+    .bg-light-surface-container-high { background: var(--color-light-surface-container-high); }
+    .bg-brand-blue { background: var(--color-brand-blue); }
+    .bg-brand-tint { background: var(--color-brand-tint); }
+    .bg-brand-deep { background: var(--color-brand-deep); }
+    .bg-success { background: var(--color-success); }
+    .bg-warning { background: var(--color-warning); }
+    .bg-danger { background: var(--color-danger); }
+    .bg-light-inverse-surface { background: var(--color-light-inverse-surface); }
+    .bg-admin-surface { background: var(--color-admin-surface); }
+    .bg-admin-brand-tint { background: var(--color-admin-brand-tint); }
+    
+    .text-light-on-surface { color: var(--color-light-on-surface); }
+    .text-light-on-surface-variant { color: var(--color-light-on-surface-variant); }
+    .text-light-on-primary { color: var(--color-light-on-primary); }
+    .text-light-outline { color: var(--color-light-outline); }
+    .text-light-outline-variant { color: var(--color-light-outline-variant); }
+    .text-brand-blue { color: var(--color-brand-blue); }
+    .text-brand-deep { color: var(--color-brand-deep); }
+    .text-brand-sky { color: var(--color-brand-sky); }
+    .text-success { color: var(--color-success); }
+    .text-danger { color: var(--color-danger); }
+    .text-warning { color: var(--color-warning); }
+    .text-light-inverse-on-surface { color: var(--color-light-inverse-on-surface); }
+    .text-admin-on-surface { color: var(--color-admin-on-surface); }
+    .text-admin-brand { color: var(--color-admin-brand); }
+    
+    /* Borders */
+    .border-light-outline-variant { border-color: var(--color-light-outline-variant); }
+    .border-light-outline { border-color: var(--color-light-outline); }
+    .border-admin-outline { border-color: var(--color-admin-outline); }
+    .border-brand-blue { border-color: var(--color-brand-blue); }
+    
+    /* Radius */
+    .rounded-sm { border-radius: var(--radius-sm); }
+    .rounded-md { border-radius: var(--radius-md); }
+    .rounded-lg { border-radius: var(--radius-lg); }
+    .rounded-xl { border-radius: var(--radius-xl); }
+    .rounded-full { border-radius: var(--radius-full); }
+    
+    /* Shadows */
+    .shadow-sm { box-shadow: var(--shadow-sm); }
+    .shadow-md { box-shadow: var(--shadow-md); }
+    .shadow-lg { box-shadow: var(--shadow-lg); }
+    
+    /* Transitions */
+    .duration-state-change { transition-duration: 150ms; }
+    .ease-state-change { transition-timing-function: ease-out; }
+    
+    /* Layout utilities */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .py-10 { padding-top: 40px; padding-bottom: 40px; }
+    .py-8 { padding-top: 32px; padding-bottom: 32px; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .px-10 { padding-left: 40px; padding-right: 40px; }
+    .gap-6 { gap: 24px; }
+    .gap-8 { gap: 32px; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-row { flex-direction: row; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .flex-1 { flex: 1 1 0%; }
+    .w-full { width: 100%; }
+    .hidden { display: none; }
+    .block { display: block; }
+    .inline-flex { display: inline-flex; }
+    .shrink-0 { flex-shrink: 0; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .relative { position: relative; }
+    .sticky { position: sticky; }
+    .top-0 { top: 0; }
+    .z-30 { z-index: 30; }
+    .min-h-screen { min-height: 100vh; }
+    .h-9 { height: 36px; }
+    .h-10 { height: 40px; }
+    .h-11 { height: 44px; }
+    .h-14 { height: 56px; }
+    .w-8 { width: 32px; }
+    .w-9 { width: 36px; }
+    .w-20 { width: 80px; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-7xl { max-width: 80rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .ml-2 { margin-left: 8px; }
+    .ml-3 { margin-left: 12px; }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+    .p-6 { padding: 24px; }
+    .p-8 { padding: 32px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .px-5 { padding-left: 20px; padding-right: 20px; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-4 { padding-top: 16px; padding-bottom: 16px; }
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-x-2 > * + * { margin-left: 8px; }
+    .space-x-3 > * + * { margin-left: 12px; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-start { justify-content: flex-start; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .opacity-50 { opacity: 0.5; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+    
+    /* Grid */
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .grid-rows-2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-9 { grid-column: span 9 / span 9; }
+    .grid-flow-col { grid-auto-flow: column; }
+    
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-3 { grid-column: span 3 / span 3; }
+      .lg\:col-span-9 { grid-column: span 9 / span 9; }
+      .lg\:flex { display: flex; }
+      .lg\:hidden { display: none; }
+      .lg\:block { display: block; }
+    }
+    
+    /* Components */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius-lg); font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 20px; border: none; cursor: pointer; transition: all 150ms ease-out; white-space: nowrap; }
+    .btn-primary { background: var(--color-brand-blue); color: var(--color-light-on-primary); }
+    .btn-primary:hover { background: var(--color-brand-deep); }
+    .btn-secondary { background: var(--color-light-surface-bright); color: var(--color-light-on-surface); border: 1px solid var(--color-light-outline-variant); }
+    .btn-secondary:hover { background: var(--color-light-surface-container); }
+    .btn-danger { background: var(--color-light-surface-container-lowest); color: var(--color-danger); border: 1px solid var(--color-light-outline-variant); }
+    .btn-danger:hover { background: var(--color-danger); color: var(--color-light-on-primary); }
+    .btn-ghost { background: transparent; color: var(--color-light-on-surface-variant); }
+    .btn-ghost:hover { background: var(--color-light-surface-container); color: var(--color-light-on-surface); }
+    .btn-sm { padding: 6px 12px; font-size: 11px; }
+    .btn-lg { padding: 14px 24px; font-size: 14px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-lg); background: var(--color-light-surface-bright); color: var(--color-light-on-surface); font-family: var(--font-sans); font-size: 13px; line-height: 20px; transition: border-color 150ms ease-out; }
+    .input:focus { outline: none; border-color: var(--color-brand-blue); box-shadow: 0 0 0 3px var(--color-brand-tint); }
+    .input::placeholder { color: var(--color-light-outline); }
+    
+    .select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-lg); background: var(--color-light-surface-bright); color: var(--color-light-on-surface); font-family: var(--font-sans); font-size: 13px; line-height: 20px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    .select:focus { outline: none; border-color: var(--color-brand-blue); box-shadow: 0 0 0 3px var(--color-brand-tint); }
+    
+    .label { display: block; font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 20px; color: var(--color-light-on-surface); margin-bottom: 4px; }
+    .label-sm { font-size: 11px; font-weight: 500; line-height: 14px; color: var(--color-light-on-surface-variant); }
+    .helper-text { font-family: var(--font-sans); font-size: 11px; line-height: 14px; color: var(--color-light-on-surface-variant); }
+    .error-text { font-family: var(--font-sans); font-size: 11px; line-height: 14px; color: var(--color-danger); }
+    
+    .card { background: var(--color-light-surface-container-lowest); border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+    .card.elevated { box-shadow: var(--shadow-md); }
+    
+    /* Badge */
+    .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-family: var(--font-sans); font-size: 11px; font-weight: 600; line-height: 14px; }
+    .badge-brand { background: var(--color-brand-tint); color: var(--color-brand-deep); }
+    .badge-success { background: #DCFCE7; color: #166534; }
+    .badge-warning { background: #FEF9C3; color: #854D0E; }
+    .badge-danger { background: #FEE2E2; color: #991B1B; }
+    .badge-neutral { background: var(--color-light-surface-container); color: var(--color-light-on-surface-variant); }
+    .badge-admin { background: var(--color-admin-brand-tint); color: var(--color-admin-brand); }
+    
+    /* Tab bar */
+    .tab-bar { display: flex; border-bottom: 1px solid var(--color-light-outline-variant); margin-bottom: 20px; padding-bottom: 12px; }
+    .tab { padding: 8px 16px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 20px; color: var(--color-light-outline); border-bottom: 2px solid transparent; cursor: pointer; transition: all 150ms ease-out; background: none; white-space: nowrap; }
+    .tab:hover { color: var(--color-light-on-surface); }
+    .tab.active { color: var(--color-brand-blue); border-bottom-color: var(--color-brand-blue); }
+    
+    /* Table */
+    .table-container { overflow-x: auto; border-radius: var(--radius-xl); border: 1px solid var(--color-light-outline-variant); background: var(--color-light-surface-container-lowest); margin-top: 12px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { padding: 12px 16px; text-align: left; font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 20px; color: var(--color-light-on-surface); background: var(--color-admin-surface); border-bottom: 1px solid var(--color-admin-outline); white-space: nowrap; }
+    .table td { padding: 12px 16px; font-family: var(--font-sans); font-size: 13px; line-height: 20px; color: var(--color-light-on-surface); border-bottom: 1px solid var(--color-light-outline-variant); vertical-align: middle; }
+    .table tbody tr:hover { background: var(--color-light-surface-container); }
+    .table tbody tr:last-child td { border-bottom: none; }
+    
+    /* KPI Card */
+    .kpi-card { background: var(--color-light-surface-container-lowest); border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px; min-height: 80px; }
+    .kpi-card.brand { border-color: var(--color-brand-blue); }
+    .kpi-card .label { font-size: 11px; font-weight: 500; color: var(--color-light-on-surface-variant); }
+    .kpi-card .value { font-size: 20px; font-weight: 700; }
+    
+    /* Progress bar */
+    .progress { height: 6px; background: var(--color-light-surface-container); border-radius: var(--radius-full); overflow: hidden; margin-top: 4px; }
+    .progress-bar { height: 100%; background: var(--color-brand-blue); border-radius: var(--radius-full); transition: width 300ms ease-out; }
+    .progress-bar.warning { background: var(--color-warning); }
+    .progress-bar.danger { background: var(--color-danger); }
+    
+    /* Navigation demo */
+    .demo-nav { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; gap: 8px; background: var(--color-light-surface-container-lowest); border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-xl); padding: 8px; box-shadow: var(--shadow-lg); }
+    .demo-nav a { padding: 6px 12px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--color-brand-blue); text-decoration: none; border-radius: var(--radius-lg); transition: all 150ms ease-out; white-space: nowrap; }
+    .demo-nav a:hover { background: var(--color-brand-tint); color: var(--color-brand-deep); }
+    .demo-nav a.active { background: var(--color-brand-blue); color: var(--color-light-on-primary); }
+    
+    /* Breadcrumb */
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 13px; color: var(--color-light-on-surface-variant); margin-bottom: 16px; }
+    .breadcrumb a { color: var(--color-brand-blue); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-brand-deep); }
+    .breadcrumb span { color: var(--color-light-on-surface); }
+    
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(2, 9, 24, 0.6); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; opacity: 0; visibility: hidden; transition: all 220ms cubic-bezier(0.2, 0, 0, 1); }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    .modal { background: var(--color-light-surface-container-lowest); border: 1px solid var(--color-admin-outline); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); max-width: 32rem; width: 100%; max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: all 220ms cubic-bezier(0.2, 0, 0, 1); }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--color-admin-outline); }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--color-admin-outline); background: var(--color-admin-surface); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+    
+    /* Event info card */
+    .event-info-card { background: var(--color-light-surface-container-lowest); border: 1px solid var(--color-light-outline-variant); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-sm); }
+    .event-image { width: 64px; height: 40px; border-radius: var(--radius-lg); object-fit: cover; background: var(--color-light-surface-container); flex-shrink: 0; }
+    
+    /* Status pill */
+    .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-full); font-family: var(--font-sans); font-size: 11px; font-weight: 600; line-height: 14px; }
+    .status-available { background: var(--color-success); color: #FFFFFF; }
+    .status-low { background: var(--color-warning); color: #1E293B; }
+    .status-soldout { background: var(--color-danger); color: #FFFFFF; }
+    
+    /* Table header stick */
+    .table-sticky { position: sticky; top: 0; background: var(--color-light-surface-container-lowest); z-index: 1; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-surface">
+  <!-- Demo Navigation -->
+  <nav class="demo-nav" aria-label="Demo navigation">
+    <a href="admin-events-list.html" class="active">Events List</a>
+    <a href="admin-event-detail.html">Event Detail</a>
+    <a href="admin-event-detail.html#tab=tribun">Event Detail - Tribun</a>
+  </nav>
+  
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
+    <div class="flex items-center gap-6">
+      <a href="/" class="inline-flex items-center gap-2.5 shrink-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-blue text-light-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+        </span>
+        <span class="font-display text-title-lg text-admin-on-surface">Tiket.ku</span>
+        <span class="bg-brand-tint text-brand-deep px-2.5 py-0.5 rounded-full font-label text-label-md">Admin</span>
+      </a>
+      <nav aria-label="Navigasi admin" class="hidden md:flex items-center gap-6">
+        <a href="/" class="font-label text-label-lg text-light-on-surface-variant hover:text-brand-deep duration-state-change ease-state-change">Beranda Katalog</a>
+        <span class="font-label text-label-lg text-brand-deep border-b-2 border-brand-blue py-1">Kelola Acara</span>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-outline">
+        <span class="w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md flex items-center justify-center">A</span>
+        <span class="font-label text-label-md text-admin-on-surface">Admin GBK</span>
+      </div>
+      <button type="button" class="btn btn-secondary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        Keluar
+      </button>
+    </div>
+  </header>
+  
+  <main class="container py-10 lg:py-8">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb mb-6">
+      <a href="admin-events-list.html">Acara</a>
+      <span aria-hidden="true">/</span>
+      <span id="breadcrumbEventName">Acara</span>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Sidebar -->
+      <aside class="lg:col-span-3 hidden lg:block">
+        <div class="card elevated">
+          <div class="p-4 border-b border-admin-outline">
+            <span class="font-label text-label-md text-admin-on-surface">Menu Manajemen</span>
+          </div>
+          <nav aria-label="Menu sidebar admin" class="flex flex-col gap-2 px-4 py-3">
+            <a href="admin-events-list.html" class="nav-link active">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span>
+              Acara
+            </a>
+          </nav>
+          <div class="border-t border-admin-outline pt-3 px-4">
+            <span class="font-label text-label-md text-admin-on-surface">Kawasan Gelora Bung Karno</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">Akses terlindungi · Role Admin</span>
+          </div>
+        </div>
+      </aside>
+      
+      <!-- Main Content -->
+      <main class="lg:col-span-9 flex flex-col gap-6">
+        <!-- Page Header -->
+        <header class="card elevated p-6">
+          <div class="flex flex-col gap-2">
+            <h1 class="font-headline text-headline-md text-admin-on-surface">Kelola Acara</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Tambah, edit, atau hapus acara pertandingan dan konser di kawasan GBK.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-primary" onclick="openCreateEventModal()">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              Tambah Acara
+            </button>
+          </div>
+        </header>
+        
+        <!-- Filter & Actions -->
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="px-3 py-1.5 rounded-lg font-label text-label-md bg-brand-tint text-brand-deep">Semua</button>
+            <button type="button" class="px-3 py-1.5 rounded-lg font-label text-label-md bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface">Sepak Bola</button>
+            <button type="button" class="px-3 py-1.5 rounded-lg font-label text-label-md bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface">Konser</button>
+          </div>
+          <div class="w-full lg:w-64 flex items-center bg-light-surface-container-lowest border border-admin-outline rounded-lg px-3 py-1.5">
+            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">search</span>
+            <input type="search" placeholder="Cari nama acara..." class="w-full border-0 bg-transparent px-2 py-1 font-body text-body-md text-admin-on-surface placeholder:text-light-on-surface-variant focus:ring-0" style="height: auto; font-size: 13px;">
+          </div>
+        </div>
+        
+        <!-- Events Table -->
+        <section class="card elevated">
+          <div class="p-6 border-b border-admin-outline">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-admin-on-surface">Daftar Acara</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant">5 acara terdaftar</span>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="p-4">Nama Acara</th>
+                  <th class="p-4">Tipe</th>
+                  <th class="p-4">Tanggal</th>
+                  <th class="p-4">Venue</th>
+                  <th class="p-4">Tribun</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-admin-outline text-body-md">
+                <tr class="hover:bg-admin-surface duration-state-change ease-state-change cursor-pointer" onclick="navigateToDetail('evt-001')">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Indonesia vs Bahrain</td>
+                  <td class="p-4"><span class="badge badge-brand">Sepak Bola</span></td>
+                  <td class="p-4 text-light-on-surface-variant tabular-nums">25 Mar 2025</td>
+                  <td class="p-4 text-light-on-surface-variant">Stadion Utama GBK</td>
+                  <td class="p-4 font-body text-body-md text-light-on-surface-variant">4 Kategori</td>
+                  <td class="p-4"><span class="badge status-available">Tersedia</span></td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-admin-surface duration-state-change ease-state-change cursor-pointer" onclick="navigateToDetail('evt-002')">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Coldplay: Music of the Spheres</td>
+                  <td class="p-4"><span class="badge" style="background: var(--color-admin-surface); color: var(--color-admin-on-surface); border: 1px solid var(--color-admin-outline);">Konser</span></td>
+                  <td class="p-4 text-light-on-surface-variant tabular-nums">15 Nov 2025</td>
+                  <td class="p-4 text-light-on-surface-variant">Stadion Utama GBK</td>
+                  <td class="p-4 font-body text-body-md text-light-on-surface-variant">5 Kategori</td>
+                  <td class="p-4"><span class="badge status-low">Hampir Habis</span></td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-admin-surface duration-state-change ease-state-change cursor-pointer" onclick="navigateToDetail('evt-003')">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Indonesia vs Australia</td>
+                  <td class="p-4"><span class="badge badge-brand">Sepak Bola</span></td>
+                  <td class="p-4 text-light-on-surface-variant tabular-nums">10 Jun 2025</td>
+                  <td class="p-4 text-light-on-surface-variant">Stadion Utama GBK</td>
+                  <td class="p-4 font-body text-body-md text-light-on-surface-variant">3 Kategori</td>
+                  <td class="p-4"><span class="badge status-available">Tersedia</span></td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-admin-surface duration-state-change ease-state-change cursor-pointer" onclick="navigateToDetail('evt-004')">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Bruno Mars Live in Jakarta</td>
+                  <td class="p-4"><span class="badge" style="background: var(--color-admin-surface); color: var(--color-admin-on-surface); border: 1px solid var(--color-admin-outline);">Konser</span></td>
+                  <td class="p-4 text-light-on-surface-variant tabular-nums">20 Agu 2025</td>
+                  <td class="p-4 text-light-on-surface-variant">Stadion Utama GBK</td>
+                  <td class="p-4 font-body text-body-md text-light-on-surface-variant">6 Kategori</td>
+                  <td class="p-4"><span class="badge status-low">Hampir Habis</span></td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-admin-surface duration-state-change ease-state-change cursor-pointer" onclick="navigateToDetail('evt-005')">
+                  <td class="p-4 font-label text-label-lg text-admin-on-surface">Persib vs Persija</td>
+                  <td class="p-4"><span class="badge badge-brand">Sepak Bola</span></td>
+                  <td class="p-4 text-light-on-surface-variant tabular-nums">02 Sep 2025</td>
+                  <td class="p-4 text-light-on-surface-variant">Stadion Utama GBK</td>
+                  <td class="p-4 font-body text-body-md text-light-on-surface-variant">4 Kategori</td>
+                  <td class="p-4"><span class="badge status-soldout">Habis</span></td>
+                  <td class="p-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        
+        <!-- Pagination -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" disabled><span class="material-symbols-outlined">chevron_left</span></button>
+            <button type="button" class="btn btn-primary btn-sm">1</button>
+            <button type="button" class="btn btn-secondary btn-sm">2</button>
+            <button type="button" class="btn btn-secondary btn-sm">3</button>
+            <button type="button" class="btn btn-secondary btn-sm"><span class="material-symbols-outlined">chevron_right</span></button>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Halaman 1 dari 2</span>
+        </div>
+      </main>
+    </div>
+  </main>
+  
+  <!-- Create/Edit Event Modal -->
+  <div id="eventModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="modal">
+      <header class="modal-header">
+        <div class="flex flex-col">
+          <h3 id="eventModalTitle" class="font-title text-title-lg text-admin-on-surface">Tambah Acara Baru</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Isi formulir di bawah ini untuk menyimpan data acara GBK.</p>
+        </div>
+        <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface" onclick="closeModal('eventModal')">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form class="modal-body flex flex-col gap-4" onsubmit="submitEventForm(event)">
+        <div class="flex flex-col gap-2">
+          <label class="label">Nama Acara</label>
+          <input type="text" id="eventTitle" required placeholder="Misal: Indonesia vs Bahrain" class="input">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="label">Tipe Acara</label>
+            <select id="eventType" class="select">
+              <option value="football">Sepak Bola</option>
+              <option value="concert">Konser</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="label">Tanggal</label>
+            <input type="date" id="eventDate" required class="input">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="label">Waktu</label>
+            <input type="time" id="eventTime" required class="input">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="label">Zona Waktu</label>
+            <input type="text" id="eventTimezone" value="WIB" required class="input">
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="label">Venue</label>
+          <input type="text" id="eventVenue" value="Stadion Utama Gelora Bung Karno" required class="input" style="background: var(--color-admin-surface); color: var(--color-light-on-surface-variant);">
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="label">URL Gambar</label>
+          <input type="text" id="eventImageUrl" placeholder="https://..." class="input">
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="label">Deskripsi</label>
+          <textarea id="eventDescription" rows="3" class="input" style="height: auto; min-height: 80px; resize: vertical;"></textarea>
+        </div>
+      </form>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('eventModal')">Batal</button>
+        <button type="submit" form="eventModal form" class="btn btn-primary">Simpan Acara</button>
+      </footer>
+    </div>
+  </div>
+  
+  <!-- Delete Confirm Modal -->
+  <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal max-w-md">
+      <header class="modal-header">
+        <h3 id="deleteModalTitle" class="font-title text-title-lg text-admin-on-surface">Hapus Acara?</h3>
+        <button type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface" onclick="closeModal('deleteModal')">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="font-body text-body-md text-light-on-surface-variant">Apakah Anda yakin ingin menghapus "<span id="deleteItemName" class="font-label">Acara</span>"? Semua kategori tribun dan data terkait akan dihapus juga. Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deleteModal')">Batal</button>
+        <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Hapus</button>
+      </footer>
+    </div>
+  </div>
+  
+  <script>
+    // Modal handling
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    
+    // Event modal
+    let currentEventId = null;
+    let isEditing = false;
+    
+    function openCreateEventModal() {
+      currentEventId = null;
+      isEditing = false;
+      document.getElementById('eventModalTitle').textContent = 'Tambah Acara Baru';
+      document.getElementById('eventSubmitBtn').textContent = 'Simpan Acara';
+      resetEventForm();
+      openModal('eventModal');
+    }
+    
+    function openEditEventModal(eventId) {
+      currentEventId = eventId;
+      isEditing = true;
+      document.getElementById('eventModalTitle').textContent = 'Edit Acara';
+      document.getElementById('eventSubmitBtn').textContent = 'Simpan Perubahan';
+      // In real app, fetch event data and populate form
+      openModal('eventModal');
+    }
+    
+    function resetEventForm() {
+      document.getElementById('eventTitle').value = '';
+      document.getElementById('eventType').value = 'football';
+      document.getElementById('eventDate').value = '';
+      document.getElementById('eventTime').value = '';
+      document.getElementById('eventTimezone').value = 'WIB';
+      document.getElementById('eventVenue').value = 'Stadion Utama Gelora Bung Karno';
+      document.getElementById('eventImageUrl').value = '';
+      document.getElementById('eventDescription').value = '';
+    }
+    
+    function submitEventForm(e) {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('eventTitle').value,
+        type: document.getElementById('eventType').value,
+        eventDate: document.getElementById('eventDate').value,
+        eventTime: document.getElementById('eventTime').value,
+        timeZone: document.getElementById('eventTimezone').value,
+        venue: document.getElementById('eventVenue').value,
+        imageUrl: document.getElementById('eventImageUrl').value,
+        description: document.getElementById('eventDescription').value,
+      };
+      console.log(isEditing ? 'Update event' : 'Create event', currentEventId, data);
+      closeModal('eventModal');
+    }
+    
+    // Delete confirmation
+    let deleteCallback = null;
+    function confirmDelete(eventId, eventName) {
+      document.getElementById('deleteItemName').textContent = eventName;
+      deleteCallback = () => {
+        console.log('Delete event', eventId);
+        closeModal('deleteModal');
+      };
+      openModal('deleteModal');
+    }
+    
+    document.getElementById('deleteConfirmBtn').onclick = () => {
+      if (deleteCallback) deleteCallback();
+    };
+    
+    // Navigation
+    function navigateToDetail(eventId) {
+      window.location.href = `admin-event-detail.html?id=${eventId}`;
+    }
+    
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+      });
+    });
+    
+    // Close modal on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+      }
+    });
+  </script>
+</body>
+</html>
