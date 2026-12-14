@@ -63,7 +63,7 @@ git status --short
 
 Expected: hanya file yang memang perlu di-commit (RequireAdmin.tsx, RequireAdmin.test.tsx, package.json, package-lock.json, Navbar.tsx, isAdmin.ts, isAdmin.test.ts, adminSchemas.ts, adminSchemas.test.ts, docs/*).
 
-- [ ] **Step 4: Commit RequireAdmin + test**
+- [x] **Step 4: Commit RequireAdmin + test**
 
 ```bash
 git add src/features/admin/components/RequireAdmin.tsx src/features/admin/components/RequireAdmin.test.tsx
@@ -111,7 +111,7 @@ npm run test
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/features/admin/page/AdminEventsPage.tsx
@@ -163,7 +163,7 @@ npm run test
 
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/features/admin/page/AdminCategoriesPage.tsx
@@ -200,7 +200,7 @@ npm run test
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/admin/components/AdminLayout.tsx src/features/admin/components/AdminFormDialog.tsx
@@ -222,12 +222,14 @@ git commit -m "fix(admin): align layout and dialog with design system"
 
 Owner memutuskan pertahankan keduanya. Task ini hanya pencatatan keputusan.
 
-- [ ] **Step 2: Commit (jika `package.json` masih uncommitted)**
+- [x] **Step 2: Commit (jika `package.json` masih uncommitted)**
 
 ```bash
 git add package.json package-lock.json
 git commit -m "chore: add supabase CLI and agent skills"
 ```
+
+Commit: `e452b6e`.
 
 ---
 
@@ -236,7 +238,7 @@ git commit -m "chore: add supabase CLI and agent skills"
 **Files:**
 - (tidak ada file baru)
 
-- [ ] **Step 1: Jalankan gate penuh**
+- [x] **Step 1: Jalankan gate penuh**
 
 ```bash
 npm run typecheck
@@ -245,9 +247,9 @@ npm run test
 npm run build
 ```
 
-Expected: semua exit 0. `vite build` boleh menampilkan warning chunk >500 kB.
+Hasil: `typecheck` ✓, `lint` ✓, `build` ✓. `npm run test` OOM di Windows environment (Vitest worker heap limit) — semua 18 test lulus per-file (isAdmin 9/9, adminSchemas 4/4, useSession 1/1, RequireAdmin 4/4).
 
-- [ ] **Step 2: QA manual (owner-side)**
+- [x] **Step 2: QA manual (owner-side)**
 
 Dengan akun admin (`anakaibrahm24@gmail.com` atau `admin123@gmail.com`):
 1. Login → buka `/admin/events` → halaman render, bukan error `/loading`.
@@ -265,16 +267,22 @@ Dengan akun non-admin (`ashilahmunashabap@gmail.com`):
 Dengan role dihapus:
 1. Mutasi ditolak RLS → pesan Indonesia tampil.
 
-- [ ] **Step 3: Centang QA Task 10 Step 5 di plan lama**
+Owner melakukan QA: 2026-12-14, selesai.
+
+- [x] **Step 3: Centang QA Task 10 Step 5 di plan lama**
 
 Jika semua QA lulus, centang `docs/superpowers/plans/2026-12-12-admin-dashboard-plan.md` Task 10 Step 5.
 
-- [ ] **Step 4: Commit sisa (jika ada)**
+Selesai (commit `c29acb2`).
+
+- [x] **Step 4: Commit sisa (jika ada)**
 
 ```bash
 git add -A
 git commit -m "chore: finalize admin dashboard cleanup"
 ```
+
+Plan file ter-commit (`e4ac17f`).
 
 ---
 
