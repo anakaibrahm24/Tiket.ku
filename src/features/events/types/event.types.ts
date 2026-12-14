@@ -25,6 +25,10 @@ export interface EventRecord {
   categories: EventCategoryRecord[];
 }
 
+export interface EventWithCategories extends EventRecord {
+  categories: EventCategoryRecord[];
+}
+
 export interface OrderItemInput {
   categoryId: string;
   qty: number;
