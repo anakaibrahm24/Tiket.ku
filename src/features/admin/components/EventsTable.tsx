@@ -18,9 +18,15 @@ interface EventsTableProps {
   events: EventRecord[];
   onEdit: (event: EventRecord) => void;
   onDelete: (event: EventRecord) => void;
+  onNavigate?: (id: string) => void;
 }
 
-export const EventsTable = ({ events, onEdit, onDelete }: EventsTableProps) => (
+export const EventsTable = ({
+  events,
+  onEdit,
+  onDelete,
+  onNavigate,
+}: EventsTableProps) => (
   <div className="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
     <table className="w-full text-left border-collapse">
       <thead>
@@ -41,7 +47,11 @@ export const EventsTable = ({ events, onEdit, onDelete }: EventsTableProps) => (
           </tr>
         ) : (
           events.map((event) => (
-            <tr key={event.id} className="hover:bg-admin-surface transition-colors duration-state-change">
+            <tr
+              key={event.id}
+              className={`hover:bg-admin-surface transition-colors duration-state-change ${onNavigate ? "cursor-pointer" : ""}`}
+              onClick={() => onNavigate?.(event.id)}
+            >
               <td className="p-4 font-label text-label-lg text-admin-on-surface">
                 {event.title}
               </td>
@@ -64,14 +74,20 @@ export const EventsTable = ({ events, onEdit, onDelete }: EventsTableProps) => (
                 <div className="inline-flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onEdit(event)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(event);
+                    }}
                     className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
-                    onClick={() => onDelete(event)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(event);
+                    }}
                     className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand transition-colors"
                   >
                     Hapus

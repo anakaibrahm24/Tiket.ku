@@ -3,10 +3,9 @@ import { useSession } from "@/hooks/useSession";
 
 interface AdminNavbarProps {
   onLogout: () => void;
-  activeTab?: "events" | "categories";
 }
 
-export const AdminNavbar = ({ onLogout, activeTab = "events" }: AdminNavbarProps) => {
+export const AdminNavbar = ({ onLogout }: AdminNavbarProps) => {
   const { user } = useSession();
 
   return (
@@ -29,7 +28,7 @@ export const AdminNavbar = ({ onLogout, activeTab = "events" }: AdminNavbarProps
             Beranda Katalog
           </Link>
           <span className="font-label text-label-lg text-brand-deep border-b-2 border-brand-blue py-1">
-            {activeTab === "categories" ? "Kategori Tribun" : "Kelola Acara"}
+            Kelola Acara
           </span>
         </nav>
       </div>

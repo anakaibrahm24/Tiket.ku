@@ -1,4 +1,4 @@
-type AdminTab = "events" | "categories";
+type AdminTab = "events";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -27,21 +27,6 @@ export const AdminSidebar = ({ activeTab, onTabChange }: AdminSidebarProps) => (
           event
         </span>
         Acara
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onTabChange("categories")}
-        className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg transition-colors duration-state-change cursor-pointer text-left ${
-          activeTab === "categories"
-            ? "bg-brand-tint text-brand-deep"
-            : "text-light-on-surface-variant hover:bg-admin-surface hover:text-admin-on-surface"
-        }`}
-      >
-        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-          confirmation_number
-        </span>
-        Kategori Tribun
       </button>
     </nav>
 
