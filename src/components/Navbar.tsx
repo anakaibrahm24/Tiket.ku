@@ -19,6 +19,7 @@ const initialsFrom = (name: string): string => {
 };
 
 export const Navbar = ({
+  isAdmin = false,
   user = false,
   userName = "Pengguna",
   userEmail = "email@domain.com",
