@@ -66,38 +66,27 @@ const AdminDashboardPage = () => {
   );
 
   // Data fetching
-  const fetchEvents = useCallback(async () => {
+  const refreshAll = useCallback(async () => {
+    setIsLoading(true);
     try {
       const data = await adminEventService.listEvents();
       setEvents(data);
-    } catch (e) {
-      setToast({ message: mapAdminError(e), type: "error" });
-    }
-  }, []);
-
-  const fetchCategories = useCallback(async () => {
-    try {
-      // Load all categories for KPI + all-events view
       const allCategories: EventCategoryRecord[] = [];
-      for (const event of events) {
+      for (const event of data) {
         const cats = await adminCategoryService.listCategories(event.id);
         allCategories.push(...cats.map((c) => ({ ...c, eventId: event.id })));
       }
       setCategories(allCategories);
     } catch (e) {
       setToast({ message: mapAdminError(e), type: "error" });
+    } finally {
+      setIsLoading(false);
     }
-  }, [events]);
+  }, []);
 
   useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      await fetchEvents();
-      await fetchCategories();
-      setIsLoading(false);
-    };
-    load();
-  }, [fetchEvents, fetchCategories]);
+    refreshAll();
+  }, [refreshAll]);
 
   // Toast auto-hide
   useEffect(() => {
@@ -132,8 +121,7 @@ const AdminDashboardPage = () => {
         await adminEventService.createEvent(data);
         setToast({ message: "Acara baru berhasil ditambahkan", type: "success" });
       }
-      await fetchEvents();
-      await fetchCategories();
+      await refreshAll();
     } catch (e) {
       setToast({ message: mapAdminError(e), type: "error" });
     } finally {
@@ -151,7 +139,7 @@ const AdminDashboardPage = () => {
         await adminCategoryService.createCategory(eventId, data);
         setToast({ message: "Kategori tribun baru ditambahkan", type: "success" });
       }
-      await fetchCategories();
+      await refreshAll();
     } catch (e) {
       setToast({ message: mapAdminError(e), type: "error" });
     } finally {
@@ -171,8 +159,7 @@ const AdminDashboardPage = () => {
         setToast({ message: "Kategori tribun telah dihapus", type: "success" });
       }
       setDeleteConfirm(null);
-      await fetchEvents();
-      await fetchCategories();
+      await refreshAll();
     } catch (e) {
       setToast({ message: mapAdminError(e), type: "error" });
       setDeleteConfirm(null);
@@ -204,7 +191,7 @@ const AdminDashboardPage = () => {
   return (
     <div className="min-h-screen flex flex-col bg-admin-surface text-admin-on-surface font-body">
       {/* Sticky Navbar */}
-      <AdminNavbar onLogout={logout} />
+      <AdminNavbar onLogout={logout} activeTab={activeTab} />
 
       {/* Sidebar + Content Grid */}
       <div className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -361,6 +348,7 @@ const AdminDashboardPage = () => {
             ) : (
               <CategoriesTable
                 categories={filteredCategories}
+                events={events}
                 onEdit={openCategoryModal}
                 onDelete={(cat) => confirmDelete("category", cat.id, cat.name)}
               />

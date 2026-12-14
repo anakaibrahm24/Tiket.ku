@@ -56,6 +56,13 @@
   --color-dark-outline: #71717A;
   --color-dark-outline-variant: #434349;
 
+  /* Token warna dashboard admin; sumber .stitch/tiket.ku_admin_dashboard_gbk */
+  --color-admin-brand: #DC2626;
+  --color-admin-brand-tint: #FEF2F2;
+  --color-admin-surface: #F3F4F6;
+  --color-admin-on-surface: #111827;
+  --color-admin-outline: #E5E7EB;
+
   /* Alias kompatibilitas; lihat DESIGN.md §01 */
   --color-surface-white: var(--color-light-surface-bright);
   --color-surface-subtle: var(--color-light-surface);
