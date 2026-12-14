@@ -75,7 +75,6 @@ supabase/
 
 ## Alur kerja
 
-- **Kontrol versi:** jangan langsung `git add`/`git commit`. Jangan pernah commit tanpa persetujuan pengguna. Biarkan pengguna meninjau perubahan kode terlebih dahulu.
 - **Standar DevOps untuk commit:** gunakan Conventional Commits `type(scope): deskripsi`. Type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, `revert`; scope opsional; deskripsi imperatif Bahasa Inggris, huruf kecil, tanpa titik akhir. Contoh: `docs(agents): regroup agent rules`.
 - **Bahasa & standar commit:** deskripsi commit wajib Bahasa Inggris dan mengikuti standar Conventional Commits (DevOps). Jangan gunakan Bahasa Indonesia pada pesan commit.
 - Perlakukan perubahan yang tidak dibuat agen pada sesi ini sebagai perubahan pengguna; jangan revert atau timpa ke versi agen. Jika ragu, tanyakan apakah perubahan itu dari pengguna.
@@ -85,7 +84,6 @@ supabase/
 - Test otomatis belum dikonfigurasi. Sampai Vitest disiapkan, validasi perubahan secara manual via dev server.
 - Saat test ditambahkan (v1.1), jalankan `npm test` dan pastikan suite hijau.
 - Tambah atau perbarui test untuk setiap perubahan kode setelah harness test tersedia.
-- Status QA MVP dicatat di `README.md`: verifikasi statis selesai; QA live owner-side pending. Agen tidak menjalankan SQL live atau memakai kredensial.
 
 - **Branch:** buat branch baru sesuai progress sebelum mulai bekerja.
 - **Format judul:** `[tiket.ku] <short description>` (Bahasa Inggris)

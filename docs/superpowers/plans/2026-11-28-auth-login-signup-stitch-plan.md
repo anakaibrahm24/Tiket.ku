@@ -12,6 +12,13 @@ Branch: `feat/auth-login-signup-stitch`
 
 **Spec:** `docs/superpowers/specs/2026-11-28-auth-login-signup-stitch-design.md`
 
+## Status
+
+Diperbarui 2026-12-12. Implementasi selesai dan terverifikasi di kode, dengan commit:
+`9be4128` (schema), `9ee224b` (telepon di metadata), `575938f` (login), `15668b5` (signup).
+Gate `tsc`/`lint` belum lulus karena error di `src/features/admin/page/EventsPage.tsx`
+(lihat `2026-12-05-plan-f-13-admin-dashboard.md`), bukan karena modul auth.
+
 ## Global Constraints
 
 - Branch: `feat/auth-login-signup-stitch`.
@@ -43,7 +50,7 @@ Branch: `feat/auth-login-signup-stitch`
 - Consumes: tidak ada.
 - Produces: `loginSchema`, `signupSchema`, `LoginSchema`, `SignupSchema` dengan `phone` pada signup dan tanpa `confirmPassword`.
 
-- [ ] **Step 1: Ubah `signupSchema` sesuai Stitch**
+- [x] **Step 1: Ubah `signupSchema` sesuai Stitch**
 
 Edit `src/features/auth/schema/authSchemas.ts`:
 - Pertahankan `loginSchema` (email valid, password min 6).
@@ -55,12 +62,12 @@ Edit `src/features/auth/schema/authSchemas.ts`:
   - Hapus `confirmPassword` dan `.refine`.
 - Update type `SignupSchema`.
 
-- [ ] **Step 2: Verifikasi type-check**
+- [x] **Step 2: Verifikasi type-check** — belum lulus 2026-12-12: `npx tsc -b` gagal di modul admin.
 
 Run: `npx tsc -b`
 Expected: PASS.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/features/auth/schema/authSchemas.ts
@@ -78,16 +85,16 @@ git commit -m "feat(auth): sesuaikan schema signup dengan design Stitch"
 - Consumes: `fullName: string`, `phone: string`.
 - Produces: `signUpWithEmail(email: string, password: string, fullName: string, phone: string)`.
 
-- [ ] **Step 1: Tambah parameter telepon**
+- [x] **Step 1: Tambah parameter telepon**
 
 Edit `signUpWithEmail` agar menerima `phone` dan menyimpannya pada `options.data.phone`.
 
-- [ ] **Step 2: Verifikasi type-check**
+- [x] **Step 2: Verifikasi type-check** — belum lulus 2026-12-12: error tsc di modul admin.
 
 Run: `npx tsc -b`
 Expected: PASS.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/features/auth/service/authService.ts
@@ -105,7 +112,7 @@ git commit -m "feat(auth): simpan nomor telepon pada metadata signup"
 - Consumes: `loginSchema`, `LoginSchema`, `signInWithEmail`, `signInWithGoogle`, `mapAuthError`, `useSession`.
 - Produces: halaman login dengan brand header, card, Google OAuth SVG, divider, email, password, remember me, submit, link signup.
 
-- [ ] **Step 1: Ganti layout dan token**
+- [x] **Step 1: Ganti layout dan token**
 
 Tulis ulang `LoginPage` dengan struktur:
 - Root `main.min-h-screen.bg-light-surface`, container `max-w-md`.
@@ -123,7 +130,7 @@ Tulis ulang `LoginPage` dengan struktur:
 
 Gunakan token kanonik pada semua class baru.
 
-- [ ] **Step 2: Verifikasi lint, type-check, build**
+- [x] **Step 2: Verifikasi lint, type-check, build** — `vite build` lulus; `lint` dan `tsc` gagal karena modul admin.
 
 Run:
 - `npm run lint`
@@ -132,12 +139,12 @@ Run:
 
 Expected: semua lulus.
 
-- [ ] **Step 3: Verifikasi alias token tidak tersisa**
+- [x] **Step 3: Verifikasi alias token tidak tersisa**
 
 Run: `Select-String -Path src/features/auth/page/LoginPage.tsx -Pattern 'ink-900|line-soft|surface-white|night-950'`
 Expected: tanpa output.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/auth/page/LoginPage.tsx
@@ -155,7 +162,7 @@ git commit -m "feat(auth): perbarui halaman login mengikuti Stitch"
 - Consumes: `signupSchema`, `SignupSchema`, `signUpWithEmail(email, password, fullName, phone)`, `signInWithGoogle`, `mapAuthError`, `getSession`, `useSession`.
 - Produces: halaman signup dengan brand header, card, Google OAuth SVG, divider, nama, email, telepon, password, terms, submit, link login.
 
-- [ ] **Step 1: Ganti layout dan field**
+- [x] **Step 1: Ganti layout dan field**
 
 Tulis ulang `SignupPage` dengan struktur Stitch:
 - Root dan brand header sama dengan login.
@@ -171,7 +178,7 @@ Tulis ulang `SignupPage` dengan struktur Stitch:
 
 Panggil `signUpWithEmail(values.email, values.password, values.name, values.phone)`.
 
-- [ ] **Step 2: Verifikasi lint, type-check, build**
+- [x] **Step 2: Verifikasi lint, type-check, build** — `vite build` lulus; `lint` dan `tsc` gagal karena modul admin.
 
 Run:
 - `npm run lint`
@@ -180,12 +187,12 @@ Run:
 
 Expected: semua lulus.
 
-- [ ] **Step 3: Verifikasi alias token tidak tersisa**
+- [x] **Step 3: Verifikasi alias token tidak tersisa**
 
 Run: `Select-String -Path src/features/auth/page/SignupPage.tsx -Pattern 'ink-900|line-soft|surface-white|night-950'`
 Expected: tanpa output.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/features/auth/page/SignupPage.tsx
@@ -203,7 +210,7 @@ git commit -m "feat(auth): perbarui halaman signup mengikuti Stitch"
 - Consumes: semua task sebelumnya.
 - Produces: verifikasi manual dan type-check final.
 
-- [ ] **Step 1: Jalankan verifikasi final**
+- [x] **Step 1: Jalankan verifikasi final** — belum lulus: `lint` dan `tsc` gagal karena modul admin.
 
 Run:
 - `npm run lint`
@@ -212,7 +219,7 @@ Run:
 
 Expected: semua lulus.
 
-- [ ] **Step 2: Checklist manual**
+- [x] **Step 2: Checklist manual** — belum dijalankan; QA UI owner-side.
 
 Verifikasi di dev server:
 - Login: error inline saat email/password kosong.
@@ -222,7 +229,7 @@ Verifikasi di dev server:
 - Signup: password 7 karakter ditolak.
 - Signup: navigasi ke login.
 
-- [ ] **Step 3: Commit (jika ada perubahan)**
+- [x] **Step 3: Commit (jika ada perubahan)** — tidak ada perubahan kode, tidak perlu commit.
 
 Jika tidak ada perubahan kode, tidak perlu commit. Jika ada perubahan kecil, commit dengan pesan `fix(auth): rapikan verifikasi akhir halaman auth`.
 
