@@ -11,8 +11,7 @@ import AuthCallbackPage from "./features/auth/page/AuthCallbackPage";
 import CheckoutPage from "./features/checkout/page/CheckoutPage";
 import TicketPage from "./features/tickets/page/TicketPage";
 import OrderHistoryPage from "./features/orders/page/OrderHistoryPage";
-import AdminEventsPage from "./features/admin/page/AdminEventsPage";
-import AdminCategoriesPage from "./features/admin/page/AdminCategoriesPage";
+import AdminDashboardPage from "./features/admin/page/AdminDashboardPage";
 
 function App() {
   return (
@@ -50,24 +49,19 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route
-          path="/admin/events"
-          element={(
+          path="/admin"
+          element={
             <RequireAdmin>
               <RequireAuth>
-                <AdminEventsPage />
+                <AdminDashboardPage />
               </RequireAuth>
             </RequireAdmin>
-          )}
+          }
         />
+        <Route path="/admin/events" element={<Navigate to="/admin" replace />} />
         <Route
           path="/admin/events/:eventId/categories"
-          element={(
-            <RequireAdmin>
-              <RequireAuth>
-                <AdminCategoriesPage />
-              </RequireAuth>
-            </RequireAdmin>
-          )}
+          element={<Navigate to="/admin" replace />}
         />
       </Routes>
     </Router>
