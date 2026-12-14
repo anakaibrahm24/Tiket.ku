@@ -19,7 +19,7 @@ const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | n
 };
 
 const OrderHistoryPage = () => {
-  const { session, isLoggedIn, displayName, isLoading: isSessionLoading } = useSession();
+  const { isLoggedIn, displayName, isLoading: isSessionLoading } = useSession();
   const { items, isLoading: isHistoryLoading, error } = useOrderHistory(isLoggedIn);
   const [activeFilter, setActiveFilter] = useState<OrderHistoryStatusFilter>("semua");
   const [searchQuery, setSearchQuery] = useState("");
@@ -59,7 +59,7 @@ const OrderHistoryPage = () => {
   if (error) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
-        <Navbar user userName={displayName} userEmail={session?.user.email} />
+        <Navbar />
         <section className="mx-auto max-w-3xl px-6 py-16">
           <div className="flex flex-col items-start gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
             <p className="font-body text-body-md text-danger">{error}</p>
@@ -106,7 +106,7 @@ const OrderHistoryPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
-      <Navbar user userName={displayName} userEmail={session?.user.email} />
+      <Navbar />
 
       <section className="border-b border-dark-outline-variant bg-light-inverse-surface">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12 lg:px-16">

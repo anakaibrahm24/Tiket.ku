@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
-import { useSession } from "@/hooks/useSession";
+
 import { getEvents } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -42,7 +42,7 @@ const statusFor = (event: EventRecord): string => {
 
 const EventsPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useSession();
+
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +95,7 @@ const EventsPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
-      <Navbar user={isLoggedIn} />
+      <Navbar />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-dark-outline-variant bg-light-inverse-surface">
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16">

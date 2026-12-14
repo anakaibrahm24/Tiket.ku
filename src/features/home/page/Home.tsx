@@ -93,7 +93,7 @@ const HomePage = () => {
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-blue focus:px-4 focus:py-2 focus:text-light-inverse-on-surface">
         Lewati ke konten utama
       </a>
-      <Navbar user={isLoggedIn} />
+      <Navbar />
       <div id="main-content">
         <section className="relative overflow-hidden border-b border-dark-outline-variant bg-light-inverse-surface">
           <div

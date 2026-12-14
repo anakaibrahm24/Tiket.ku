@@ -2,14 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { signOut } from "@/features/auth/service/authService";
-
-interface NavbarProps {
-  isAdmin?: boolean;
-  user?: boolean;
-  userName?: string;
-  userEmail?: string;
-}
+import { useSession } from "@/hooks/useSession";
 
 const initialsFrom = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -18,13 +11,9 @@ const initialsFrom = (name: string): string => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-export const Navbar = ({
-  isAdmin = false,
-  user = false,
-  userName = "Pengguna",
-  userEmail = "email@domain.com",
-}: NavbarProps) => {
+export const Navbar = () => {
   const navigate = useNavigate();
+  const { user, displayName, isAdmin, logout } = useSession();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -59,11 +48,11 @@ export const Navbar = ({
     return () => document.removeEventListener("keydown", keyHandler);
   }, [isMobileMenuOpen]);
 
-  const initials = initialsFrom(userName);
+  const initials = initialsFrom(displayName);
 
   const handleLogout = async () => {
     setIsProfileOpen(false);
-    await signOut();
+    await logout();
     navigate("/", { replace: true });
   };
 
@@ -107,10 +96,10 @@ export const Navbar = ({
           className="cursor-not-allowed font-label text-label-lg text-light-outline opacity-60">
           Bantuan
         </button>
-        {isAdmin && (
+        {isAdmin && user && (
           <button
             type="button"
-            onClick={() => navigate("/admin/events")}
+            onClick={() => navigate("/admin")}
             className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer">
             Admin
           </button>
@@ -163,7 +152,7 @@ export const Navbar = ({
                   {initials}
                 </span>
                 <span className="hidden font-label text-label-lg text-light-on-surface sm:inline">
-                  {userName}
+                  {displayName}
                 </span>
                 <span
                   className="material-symbols-outlined text-title-md text-light-outline"
@@ -178,10 +167,10 @@ export const Navbar = ({
                   className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-2 shadow-lg">
                   <div className="mb-1 border-b border-light-outline-variant px-3 py-2">
                     <p className="font-title text-title-md text-light-on-surface">
-                      {userName}
+                      {displayName}
                     </p>
                     <p className="font-body text-body-md text-light-outline">
-                      {userEmail}
+                      {user?.email}
                     </p>
                   </div>
                   <button
@@ -199,6 +188,23 @@ export const Navbar = ({
                     </span>
                     <span>Riwayat Pemesanan</span>
                   </button>
+                  {isAdmin && user && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        navigate("/admin");
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-brand-deep transition-colors hover:bg-light-surface">
+                      <span
+                        className="material-symbols-outlined text-title-md text-brand-deep"
+                        aria-hidden="true">
+                        admin_panel_settings
+                      </span>
+                      <span>Dashboard Admin</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     role="menuitem"
