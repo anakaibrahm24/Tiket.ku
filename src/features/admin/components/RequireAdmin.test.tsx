@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Navigate } from "react-router-dom";
 import { useSession } from "@/hooks/useSession";
 
 vi.mock("react-router-dom", () => ({
