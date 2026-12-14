@@ -1,4 +1,12 @@
-import React, { useRef, useEffect } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+interface AdminFormDialogProps {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  footer?: ReactNode;
+}
 
 export const AdminFormDialog = ({
   open,
@@ -6,33 +14,50 @@ export const AdminFormDialog = ({
   children,
   onClose,
   footer,
-}: {
-  open: boolean;
-  title: string;
-  children: React.ReactNode;
-  onClose: () => void;
-  footer?: React.ReactNode;
-}) => {
+}: AdminFormDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (open && dialogRef.current) {
-      dialogRef.current.showModal();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
     }
   }, [open]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const handleCancel = (event: Event) => {
+      if (dialog.returnValue === "") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    dialog.addEventListener("cancel", handleCancel);
+    return () => dialog.removeEventListener("cancel", handleCancel);
+  }, [onClose]);
+
   return (
-    <dialog ref={dialogRef} className="modal p-6 border border-border">
-      <h2 className="text-xl font-semibold mb-4">{title}</h2>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleRef.current?.id ?? "admin-dialog-title"}
+      className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-line-soft bg-surface-white p-6 shadow-lg"
+    >
+      <h2
+        ref={titleRef}
+        id="admin-dialog-title"
+        className="mb-4 font-label text-heading-md font-bold text-ink-900"
+      >
+        {title}
+      </h2>
       {children}
       {footer && <div className="mt-6">{footer}</div>}
-      <button
-        onClick={onClose}
-        className="ml-auto inline-flex items-center rounded-md border border-transparent bg-brand-deep px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-brand-deep/90"
-        aria-label="Batal"
-      >
-        Batal
-      </button>
     </dialog>
   );
 };
+
+export default AdminFormDialog;
