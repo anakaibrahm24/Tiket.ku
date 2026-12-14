@@ -9,19 +9,17 @@ describe("adminCategorySchema", () => {
       price: 50000,
       quota: 100,
     };
-    expect(adminCategorySchema.safeParse(valid)).toBeTruthy();
+    expect(adminCategorySchema.safeParse(valid).success).toBeTruthy();
   });
 
   it("rejects quota less than sold", () => {
-    // sold is not in input; schema default sold = 0 so always passes this edge
-    // we test default sold validation when sold present
     const withSold = {
       name: "VIP",
       price: 50000,
       quota: 50,
       sold: 60,
     };
-    expect(adminCategorySchema.safeParse(withSold)).toBeFalsy();
+    expect(adminCategorySchema.safeParse(withSold).success).toBeFalsy();
   });
 
   it("rejects negative price", () => {
@@ -30,7 +28,7 @@ describe("adminCategorySchema", () => {
       price: -100,
       quota: 100,
     };
-    expect(adminCategorySchema.safeParse(invalid)).toBeFalsy();
+    expect(adminCategorySchema.safeParse(invalid).success).toBeFalsy();
   });
 
   it("rejects negative quota", () => {
@@ -39,6 +37,6 @@ describe("adminCategorySchema", () => {
       price: 50000,
       quota: -1,
     };
-    expect(adminCategorySchema.safeParse(invalid)).toBeFalsy();
+    expect(adminCategorySchema.safeParse(invalid).success).toBeFalsy();
   });
 });
