@@ -1,83 +1,68 @@
-import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import InputField from "@/components/InputField";
-import { useSession } from "@/hooks/useSession";
 import { adminEventService } from "@/features/admin/service/eventService";
+import { mapAdminError } from "@/features/admin/service/errorMapper";
 import { AdminFormDialog } from "@/features/admin/components/AdminFormDialog";
 import { AdminLayout } from "@/features/admin/components/AdminLayout";
 import type { EventRecord } from "@/features/events/types/event.types";
-import { AdminCategoryInput } from "@/features/admin/schemas/adminSchemas";
+import { z } from "zod";
+import {
+  adminEventSchema,
+  type AdminEventInput,
+} from "@/features/admin/schemas/adminSchemas";
 
 const eventTypeLabels: Record<string, string> = {
   football: "Sepak Bola",
   concert: "Konser",
 };
 
-const formatDate = (dateStr: string): string => {
-  const date = new Date(dateStr);
-  return `${date.getDate()} ${date.toLocaleString("id-ID", { month: "short" })} ${date.getFullYear()}`;
+const formatDateTime = (date: string, time: string): string => {
+  const d = new Date(`${date}T${time}`);
+  return d.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 };
 
-const formatTime = (timeStr: string): string => timeStr;
+type EventFormValues = z.input<typeof adminEventSchema>;
 
-const adminEventSchema = {
-  title: (s: string) => s.length > 0 ? s : "Judul wajib diisi",
-  subtitle: (s: string) => s,
-  event_date: (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "Format tanggal salah",
-  event_time: (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : "Format waktu salah",
-  venue: (s: string) => s.length > 0 ? s : "Venue wajib diisi",
-  description: (s: string) => s,
-  image_url: (s: string) => s === "" ? null : s,
-  type: (s: string) => s,
+const emptyEventForm: EventFormValues = {
+  type: "football",
+  title: "",
+  subtitle: "",
+  eventDate: "",
+  eventTime: "",
+  timeZone: "WIB",
+  venue: "",
+  description: "",
+  imageUrl: "",
 };
 
 const AdminEventsPage = () => {
-  const navigate = useNavigate();
-  const { isLoggedIn, displayName } = useSession();
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<{ [k: string]: unknown }>({});
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = async (data: { [k: string]: unknown }) => {
-    try {
-      if (editingId) {
-        await adminEventService.updateEvent(editingId, {
-          title: data.title as string,
-          subtitle: data.subtitle as string,
-          event_date: data.event_date as string,
-          event_time: data.event_time as string,
-          time_zone: data.time_zone as string || "WIB",
-          venue: data.venue as string,
-          description: data.description as string,
-          image_url: data.image_url as string | null,
-          type: data.type as "football" | "concert",
-        });
-      } else {
-        await adminEventService.createEvent({
-          title: data.title as string,
-          subtitle: data.subtitle as string,
-          event_date: data.event_date as string,
-          event_time: data.event_time as string,
-          time_zone: data.time_zone as string || "WIB",
-          venue: data.venue as string,
-          description: data.description as string,
-          image_url: data.image_url as string | null,
-          type: data.type as "football" | "concert",
-        });
-      }
-      setDialogOpen(false);
-      listEvents();
-    } catch (e: any) {
-      setError(mapAdminError(e));
-    }
-  };
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<EventFormValues>({
+    resolver: zodResolver(adminEventSchema),
+    defaultValues: emptyEventForm,
+  });
 
   const listEvents = async () => {
     setIsLoading(true);
@@ -85,131 +70,243 @@ const AdminEventsPage = () => {
       const data = await adminEventService.listEvents();
       setEvents(data);
       setError(null);
-    } catch (e: any) {
+    } catch (e) {
       setError(mapAdminError(e));
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Yakin menghapus acara ini?")) {
-      try {
-        await adminEventService.deleteEvent(id);
-        listEvents();
-      } catch (e: any) {
-        setError(mapAdminError(e));
+  const openCreate = () => {
+    setDeleting(null);
+    reset(emptyEventForm);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (event: EventRecord) => {
+    setDeleting(null);
+    reset({
+      type: event.type,
+      title: event.title,
+      subtitle: event.subtitle,
+      eventDate: event.eventDate,
+      eventTime: event.eventTime,
+      timeZone: event.timeZone,
+      venue: event.venue,
+      description: event.description,
+      imageUrl: event.imageUrl ?? "",
+    });
+    setDialogOpen(true);
+  };
+
+  const onSubmit = handleSubmit(async (data: EventFormValues) => {
+    setSubmitting(true);
+    try {
+      const payload: AdminEventInput = {
+        type: data.type,
+        title: data.title,
+        subtitle: data.subtitle ?? "",
+        eventDate: data.eventDate,
+        eventTime: data.eventTime,
+        timeZone: data.timeZone ?? "WIB",
+        venue: data.venue,
+        description: data.description ?? "",
+        imageUrl: data.imageUrl,
+      };
+      if (deleting) {
+        await adminEventService.updateEvent(deleting, payload);
+      } else {
+        await adminEventService.createEvent(payload);
       }
+      setDialogOpen(false);
+      await listEvents();
+    } catch (e) {
+      setError(mapAdminError(e));
+    } finally {
+      setSubmitting(false);
+    }
+  });
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setSubmitting(true);
+    try {
+      await adminEventService.deleteEvent(deleting);
+      setDeleteConfirmOpen(false);
+      setDeleting(null);
+      await listEvents();
+    } catch (e) {
+      setError(mapAdminError(e));
+      setDeleteConfirmOpen(false);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // Initialize on mount
-  React.useEffect(() => {
-    listEvents();
-  }, []);
-
-  if (isLoading && events.length === 0) {
-    return <p>Memuat daftar acara…</p>;
-  }
+  const openDeleteConfirm = (id: string) => {
+    setDeleting(id);
+    setDeleteConfirmOpen(true);
+  };
 
   return (
-    <AdminLayout title="Kelola Acara">
-      {error && <Alerts variant="destructive">{error}</Alerts>}
-      <Button onClick={() => setDialogOpen(true)}>Tambah Acara</Button>
-      <br />
-      <br />
-      {events.map((event) => (
-        <div key={event.id} className="border rounded p-4 mb-4">
-          <h3 className="font-semibold">{event.title}</h3>
-          <p>{event.subtitle}</p>
-          <p>{formatDate(event.eventDate)} {formatTime(event.eventTime)}</p>
-          <p>{event.venue}</p>
-          <Button size="sm" onClick={() => setEditingId(event.id)}>Ubah</Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => handleDelete(event.id)}
-          >
-            Hapus
-          </Button>
-        </div>
-      ))}
+    <AdminLayout
+      title="Kelola Acara"
+      description="Tambah, ubah, dan hapus acara di platform."
+      actions={
+        <Button onClick={openCreate}>Tambah Acara</Button>
+      }
+    >
+      {error && <Alerts variant="danger" desc={error} />}
+
+      {isLoading ? (
+        <p className="font-body text-body-md text-ink-500">Memuat daftar acara…</p>
+      ) : events.length === 0 ? (
+        <p className="font-body text-body-md text-ink-500">Belum ada acara.</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {events.map((event) => (
+            <li
+              key={event.id}
+              className="rounded-lg border border-line-soft bg-surface-white p-4"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-label text-label-lg font-semibold text-ink-900">
+                    {event.title}
+                  </h3>
+                  {event.subtitle && (
+                    <p className="font-body text-body-md text-ink-500">{event.subtitle}</p>
+                  )}
+                  <p className="font-body text-body-md text-ink-700">
+                    {formatDateTime(event.eventDate, event.eventTime)} · {event.eventTime}{" "}
+                    {event.timeZone} · {event.venue}
+                  </p>
+                  <p className="font-body text-body-sm text-ink-500">
+                    {eventTypeLabels[event.type] ?? event.type}
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => openEdit(event)}>
+                      Ubah
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => openDeleteConfirm(event.id)}
+                    >
+                      Hapus
+                    </Button>
+                  </div>
+                  <Link
+                    to={`/admin/events/${event.id}/categories`}
+                    className="font-label text-label-md text-brand-blue hover:text-brand-deep"
+                  >
+                    Kelola Tribun →
+                  </Link>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <AdminFormDialog
         open={dialogOpen}
-        title={editingId ? "Ubah Acara" : "Tambah Acara"}
+        title={deleting ? "Ubah Acara" : "Tambah Acara"}
         onClose={() => setDialogOpen(false)}
         footer={
-          <button
-            onClick={onSubmit}
-            className="mr-2"
-          >
-            Simpan
-          </button>
-          <button onClick={() => setDialogOpen(false)}>Batal</button>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button onClick={onSubmit} disabled={submitting}>
+              {submitting ? "Menyimpan…" : "Simpan"}
+            </Button>
+          </div>
         }
       >
-        <form>
+        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-label text-label-md text-ink-700">Tipe*</label>
+            <select
+              {...register("type")}
+              className="h-11 rounded-lg border border-line-soft bg-surface-white px-3 font-body text-body-md text-ink-900"
+            >
+              <option value="football">Sepak Bola</option>
+              <option value="concert">Konser</option>
+            </select>
+            {errors.type && (
+              <p className="font-label text-label-md text-danger">{errors.type.message}</p>
+            )}
+          </div>
+          <InputField labelName="Judul*" required {...register("title")} />
+          {errors.title && (
+            <p className="font-label text-label-md text-danger">{errors.title.message}</p>
+          )}
+          <InputField labelName="Subtitle" {...register("subtitle")} />
           <InputField
-            name="title"
-            label="Judul*
-            type="text"
-            defaultValue={""}
-            rule={adminEventSchema.title}
-          />
-          <InputField
-            name="subtitle"
-            label="Subtitle
-            type="text"
-            defaultValue={""}
-            rule={adminEventSchema.subtitle}
-          />
-          <InputField
-            name="event_date"
-            label="Tanggal*
+            labelName="Tanggal*"
             type="date"
-            defaultValue={""}
-            rule={adminEventSchema.event_date}
+            required
+            {...register("eventDate")}
           />
+          {errors.eventDate && (
+            <p className="font-label text-label-md text-danger">{errors.eventDate.message}</p>
+          )}
           <InputField
-            name="event_time"
-            label="Waktu*
+            labelName="Waktu*"
             type="time"
-            defaultValue={""}
-            rule={adminEventSchema.event_time}
+            required
+            {...register("eventTime")}
           />
+          {errors.eventTime && (
+            <p className="font-label text-label-md text-danger">{errors.eventTime.message}</p>
+          )}
           <InputField
-            name="venue"
-            label="Venue*
-            type="text"
-            defaultValue={""}
-            rule={adminEventSchema.venue}
+            labelName="Time zone*"
+            defaultValue="WIB"
+            {...register("timeZone")}
           />
+          <InputField labelName="Venue*" required {...register("venue")} />
+          {errors.venue && (
+            <p className="font-label text-label-md text-danger">{errors.venue.message}</p>
+          )}
           <InputField
-            name="description"
-            label="Deskripsi
+            labelName="Deskripsi"
             type="textarea"
-            defaultValue={""}
-            rule={adminEventSchema.description}
+            {...register("description")}
           />
           <InputField
-            name="image_url"
-            label="URL Gambar
-            type="text"
-            defaultValue={""}
-            rule={adminEventSchema.image_url}
-          />
-          <InputField
-            name="type"
-            label="Tipe*
-            type="select"
-            defaultValue={"football"}
-            options={[
-              { value: "football", label: "Sepak Bola" },
-              { value: "concert", label: "Konser" },
-            ]}
-            rule={adminEventSchema.type}
+            labelName="URL Gambar"
+            placeholder="https://…"
+            {...register("imageUrl")}
           />
         </form>
+      </AdminFormDialog>
+
+      <AdminFormDialog
+        open={deleteConfirmOpen}
+        title="Hapus Acara"
+        onClose={() => setDeleteConfirmOpen(false)}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setDeleteConfirmOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              onClick={confirmDelete}
+              disabled={submitting}
+              className="bg-danger text-surface-white hover:bg-danger/90"
+            >
+              {submitting ? "Menghapus…" : "Hapus"}
+            </Button>
+          </div>
+        }
+      >
+        <p className="font-body text-body-md text-ink-700">
+          Yakin menghapus acara ini? Tindakan ini tidak dapat dibatalkan.
+        </p>
       </AdminFormDialog>
     </AdminLayout>
   );
