@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { AdminNavbar } from "@/features/admin/components/AdminNavbar";
-import { AdminSidebar } from "@/features/admin/components/AdminSidebar";
 import { KpiCard } from "@/features/admin/components/KpiCard";
 import { EventsTable } from "@/features/admin/components/EventsTable";
 import { EventModal } from "@/features/admin/components/EventModal";
@@ -13,7 +12,6 @@ import type { EventRecord } from "@/features/events/types/event.types";
 import type { AdminEventInput } from "@/features/admin/schemas/adminSchemas";
 import { useNavigate } from "react-router-dom";
 
-type AdminTab = "events";
 type EventTypeFilter = "all" | "football" | "concert";
 
 interface DeleteConfirmState {
@@ -31,7 +29,6 @@ interface ToastState {
 const AdminDashboardPage = () => {
   const { logout } = useSession();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<AdminTab>("events");
 
   // Data
   const [events, setEvents] = useState<EventRecord[]>([]);
@@ -75,14 +72,27 @@ const AdminDashboardPage = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // KPI values computed from events
+  const totalCategories = useMemo(() =>
+    events.reduce((sum, ev) => sum + (ev.categories?.length ?? 0), 0),
+    [events]
+  );
+  const totalRemaining = useMemo(() =>
+    events.reduce((sum, ev) => sum + (ev.categories?.reduce((s, c) => s + (c.remaining ?? 0), 0) ?? 0), 0),
+    [events]
+  );
+
   // Filtered events
-  const filteredEvents = events.filter((ev) => {
-    const matchType = eventTypeFilter === "all" || ev.type === eventTypeFilter;
-    const q = eventSearch.trim().toLowerCase();
-    const matchQuery =
-      !q || ev.title.toLowerCase().includes(q) || ev.venue.toLowerCase().includes(q);
-    return matchType && matchQuery;
-  });
+  const filteredEvents = useMemo(() =>
+    events.filter((ev) => {
+      const matchType = eventTypeFilter === "all" || ev.type === eventTypeFilter;
+      const q = eventSearch.trim().toLowerCase();
+      const matchQuery =
+        !q || ev.title.toLowerCase().includes(q) || ev.venue.toLowerCase().includes(q);
+      return matchType && matchQuery;
+    }),
+    [events, eventTypeFilter, eventSearch]
+  );
 
   // Event handlers
   const handleEventSubmit = async (data: AdminEventInput) => {
@@ -136,23 +146,18 @@ const AdminDashboardPage = () => {
       {/* Sticky Navbar */}
       <AdminNavbar onLogout={logout} />
 
-      {/* Sidebar + Content Grid */}
-      <div className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Sidebar */}
-        <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} />
-
-        {/* Main Content */}
-        <main className="flex flex-col gap-6 lg:col-span-9">
+      {/* Main Content */}
+      <div className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 flex flex-col gap-6">
+        <main className="flex flex-col gap-6">
           {/* KPI Strip */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <KpiCard label="Total Acara Terjadwal" value={`${events.length} Acara`} />
+            <KpiCard label="Kategori Tribun Aktif" value={`${totalCategories} Kategori`} />
+            <KpiCard label="Sisa Kuota Tiket GBK" value={`${totalRemaining.toLocaleString("id-ID")} Tiket`} variant="brand" />
           </section>
 
           {/* VIEW 1: Events */}
-          <section
-            id="view-events"
-            className={activeTab === "events" ? "flex flex-col gap-5" : "hidden"}
-          >
+          <section id="view-events" className="flex flex-col gap-5">
             {/* Page Header */}
             <div className="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
               <div className="flex flex-col gap-1">
