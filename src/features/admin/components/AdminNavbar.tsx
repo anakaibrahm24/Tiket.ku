@@ -9,11 +9,11 @@ export const AdminNavbar = ({ onLogout }: AdminNavbarProps) => {
   const { user } = useSession();
 
   return (
-    <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-20 flex items-center justify-between gap-6">
       <div className="flex items-center gap-6">
         <Link to="/" className="inline-flex items-center gap-2.5 shrink-0">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-blue text-light-on-primary">
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-blue text-light-on-primary">
+            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               confirmation_number
             </span>
           </span>
@@ -22,15 +22,6 @@ export const AdminNavbar = ({ onLogout }: AdminNavbarProps) => {
             Admin
           </span>
         </Link>
-
-        <nav aria-label="Navigasi admin" className="hidden md:flex items-center gap-6">
-          <Link to="/events" className="font-label text-label-lg text-light-on-surface-variant hover:text-brand-deep transition-colors duration-state-change">
-            Beranda Katalog
-          </Link>
-          <span className="font-label text-label-lg text-brand-deep border-b-2 border-brand-blue py-1">
-            Kelola Acara
-          </span>
-        </nav>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
