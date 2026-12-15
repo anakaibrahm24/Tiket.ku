@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiket.ku — Komponen Reusable</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="f9a96d7e5f2cf3e1===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -811,35 +811,80 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Admin Sidebar & KPI -->
-        <div class="lg:col-span-4 flex flex-col gap-5">
-          <div class="flex flex-col gap-2">
-            <span class="font-label text-label-md text-light-outline">Sidebar Navigasi Admin</span>
-            <aside class="bg-light-surface border border-admin-outline rounded-xl p-4 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider px-2 pb-1">Menu Manajemen</span>
-              <button type="button" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep text-left cursor-pointer">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span>
-                <span>Menu Aktif</span>
-              </button>
-              <button type="button" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-lowest text-left cursor-pointer">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
-                <span>Menu Sekunder</span>
-              </button>
-            </aside>
-          </div>
-
-          <div class="flex flex-col gap-2">
-            <span class="font-label text-label-md text-light-outline">Kartu Metrik KPI</span>
-            <div class="bg-light-surface border border-admin-outline rounded-xl p-5 flex flex-col gap-1">
-              <span class="font-label text-label-md text-light-on-surface-variant">Label Metrik</span>
-              <span class="font-headline text-headline-md text-admin-on-surface tabular-nums">000 Item</span>
+      <div class="flex flex-col gap-6">
+        <!-- Admin Navbar Placeholder -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-outline">Navbar Admin (h-20)</span>
+          <header class="w-full bg-light-surface border border-admin-outline rounded-xl px-6 h-20 flex items-center justify-between gap-6">
+            <div class="inline-flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-blue text-light-on-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apps</span>
+              </span>
+              <span class="font-display text-title-lg text-admin-on-surface">Brand</span>
+              <span class="bg-admin-brand text-light-on-primary px-2.5 py-0.5 rounded-full font-label text-label-md">Admin</span>
             </div>
-          </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-light-surface-container-lowest border border-admin-outline">
+                <span class="w-6 h-6 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md flex items-center justify-center">IN</span>
+                <span class="font-label text-label-md text-admin-on-surface">Nama Admin</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest font-label text-label-lg text-admin-brand cursor-pointer">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </header>
         </div>
 
-        <!-- CRUD Table Placeholder -->
-        <div class="lg:col-span-8 flex flex-col gap-2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Drawer CRUD Admin + KPI -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-outline">Drawer CRUD Admin (Slide-Over Kanan)</span>
+              <div class="border border-admin-outline rounded-xl bg-light-surface-container-lowest overflow-hidden shadow-sm flex flex-col">
+                <header class="flex items-center justify-between px-5 py-4 border-b border-admin-outline">
+                  <div class="flex flex-col">
+                    <h3 class="font-title text-title-md text-admin-on-surface">Tambah / Edit Data</h3>
+                    <span class="font-body text-body-md text-light-on-surface-variant">Deskripsi singkat formulir CRUD</span>
+                  </div>
+                  <button type="button" aria-label="Tutup drawer" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-admin-outline text-admin-on-surface cursor-pointer">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="p-5 flex flex-col gap-3">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-admin-on-surface">Label Field 1</span>
+                    <div class="h-10 rounded-lg border border-admin-outline bg-light-surface px-3 flex items-center text-body-md text-light-outline">Placeholder input...</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="flex flex-col gap-1">
+                      <span class="font-label text-label-md text-admin-on-surface">Label Field 2</span>
+                      <div class="h-10 rounded-lg border border-admin-outline bg-light-surface px-3 flex items-center text-body-md text-light-outline">000</div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <span class="font-label text-label-md text-admin-on-surface">Label Field 3</span>
+                      <div class="h-10 rounded-lg border border-admin-outline bg-light-surface px-3 flex items-center text-body-md text-light-outline">000</div>
+                    </div>
+                  </div>
+                </div>
+                <footer class="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-admin-outline bg-admin-surface">
+                  <button type="button" class="px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest font-label text-label-md text-admin-on-surface cursor-pointer">Batal</button>
+                  <button type="button" class="px-4 py-2 rounded-lg bg-brand-blue text-light-on-primary font-label text-label-md cursor-pointer">Simpan</button>
+                </footer>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-outline">Kartu Metrik KPI</span>
+              <div class="bg-light-surface border border-admin-outline rounded-xl p-5 flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant">Label Metrik</span>
+                <span class="font-headline text-headline-md text-admin-on-surface tabular-nums">000 Item</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CRUD Table Placeholder -->
+          <div class="lg:col-span-7 flex flex-col gap-2">
           <span class="font-label text-label-md text-light-outline">Tabel Data CRUD (Admin Table)</span>
           <div class="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
             <table class="w-full text-left border-collapse">
@@ -878,6 +923,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </table>
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Delete Dialog & Toast -->
