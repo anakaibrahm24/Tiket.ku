@@ -1,12 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AdminNavbar } from "@/features/admin/components/AdminNavbar";
 import { EventModal } from "@/features/admin/components/EventModal";
-import { CategoryModal } from "@/features/admin/components/CategoryModal";
+import { CategoryDrawer } from "@/features/admin/components/CategoryDrawer";
 import { DeleteConfirmDialog } from "@/features/admin/components/DeleteConfirmDialog";
 import { ToastNotification } from "@/features/admin/components/ToastNotification";
-import { EventHeaderCard } from "@/features/admin/components/EventHeaderCard";
-import { AdminEventDetailTabs } from "@/features/admin/components/AdminEventDetailTabs";
+import { KpiCard } from "@/features/admin/components/KpiCard";
 import { adminEventService } from "@/features/admin/service/eventService";
 import { adminCategoryService } from "@/features/admin/service/categoryService";
 import { mapAdminError } from "@/features/admin/service/errorMapper";
@@ -26,6 +25,14 @@ interface ToastState {
   type: "success" | "error";
 }
 
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+const formatRupiah = (n: number) =>
+  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(n);
+
+const formatNumber = (n: number) => n.toLocaleString("id-ID");
+
 const AdminEventDetailPage = () => {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
@@ -35,16 +42,13 @@ const AdminEventDetailPage = () => {
   const [event, setEvent] = useState<EventWithCategories | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Mobile sidebar drawer
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Modals
+  // Modals/Drawer
   const [eventModal, setEventModal] = useState<{
     open: boolean;
     mode: "create" | "edit";
     event?: EventWithCategories;
   }>({ open: false, mode: "create" });
-  const [categoryModal, setCategoryModal] = useState<{
+  const [categoryDrawer, setCategoryDrawer] = useState<{
     open: boolean;
     mode: "create" | "edit";
     category?: EventCategoryRecord;
@@ -79,6 +83,30 @@ const AdminEventDetailPage = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Search state
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Computed values
+  const totalCategories = event?.categories.length ?? 0;
+  const totalQuota = useMemo(() =>
+    event?.categories.reduce((sum, c) => sum + c.quota, 0) ?? 0,
+    [event]
+  );
+  const totalRemaining = useMemo(() =>
+    event?.categories.reduce((sum, c) => sum + c.remaining, 0) ?? 0,
+    [event]
+  );
+
+  // Filtered categories
+  const filteredCategories = useMemo(() => {
+    if (!event) return [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return event.categories;
+    return event.categories.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.gate.toLowerCase().includes(q)
+    );
+  }, [event, searchQuery]);
+
   // Handlers
   const handleEventSubmit = async (data: AdminEventInput) => {
     if (!eventId) return;
@@ -94,14 +122,15 @@ const AdminEventDetailPage = () => {
     }
   };
 
-  const handleCategorySubmit = async (data: AdminCategoryInput, targetEventId: string) => {
+  const handleCategorySubmit = async (data: AdminCategoryInput) => {
+    if (!eventId) return;
     setSubmitting(true);
     try {
-      if (categoryModal.category) {
-        await adminCategoryService.updateCategory(categoryModal.category.id, data);
+      if (categoryDrawer.category) {
+        await adminCategoryService.updateCategory(categoryDrawer.category.id, data);
         setToast({ message: "Kategori tribun berhasil diperbarui", type: "success" });
       } else {
-        await adminCategoryService.createCategory(targetEventId, data);
+        await adminCategoryService.createCategory(eventId, data);
         setToast({ message: "Kategori tribun baru ditambahkan", type: "success" });
       }
       await fetchEvent();
@@ -143,8 +172,8 @@ const AdminEventDetailPage = () => {
     });
   };
 
-  const openCategoryModal = (cat?: EventCategoryRecord) => {
-    setCategoryModal({
+  const openCategoryDrawer = (cat?: EventCategoryRecord) => {
+    setCategoryDrawer({
       open: true,
       mode: cat ? "edit" : "create",
       category: cat,
@@ -179,102 +208,209 @@ const AdminEventDetailPage = () => {
     );
   }
 
+  const isFootball = event.type === "football";
+
   return (
     <div className="min-h-screen flex flex-col bg-admin-surface text-admin-on-surface font-body">
       {/* Sticky Navbar */}
       <AdminNavbar onLogout={logout} />
 
       {/* Page Content */}
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8">
-        {/* Breadcrumb with back button and mobile drawer toggle */}
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 font-label text-label-md text-light-on-surface-variant">
-          <button
-            type="button"
-            onClick={() => navigate("/admin")}
-            className="flex items-center gap-1.5 text-brand-blue hover:text-brand-deep transition-colors duration-state-change lg:hidden"
-            aria-label="Kembali ke daftar acara"
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 flex flex-col gap-6">
+        {/* Back Link Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-2 font-label text-label-lg text-brand-deep hover:text-brand-blue transition-colors duration-state-change"
           >
-            <span className="material-symbols-outlined text-lg">arrow_back</span>
-            <span>Kembali</span>
-          </button>
-          <Link to="/admin" className="hidden lg:inline-flex text-brand-blue hover:text-brand-deep transition-colors duration-state-change">
-            Acara
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              arrow_back
+            </span>
+            <span>Kembali ke Daftar Acara</span>
           </Link>
-          <span aria-hidden="true" className="hidden lg:inline">/</span>
-          <span className="text-light-on-surface truncate max-w-[300px]">{event.title}</span>
-          {/* Mobile sidebar toggle */}
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="ml-auto lg:hidden p-2 rounded-lg hover:bg-light-surface-container transition-colors duration-state-change"
-            aria-label="Buka detail acara"
-            aria-expanded={sidebarOpen}
-          >
-            <span className="material-symbols-outlined text-lg text-light-on-surface">info</span>
-          </button>
-        </nav>
-
-        {/* 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Sidebar - Event Header Card (hidden on mobile, shown on lg+) */}
-          <aside className="hidden lg:block lg:col-span-3">
-            <EventHeaderCard
-              event={event}
-              onEdit={() => openEventModal(event)}
-              onDelete={() => confirmDelete("event", event.id, event.title)}
-            />
-          </aside>
-
-          {/* Main Content - Tabs */}
-          <section className="lg:col-span-9">
-            <AdminEventDetailTabs
-              event={event}
-              onCategoryCreate={() => openCategoryModal()}
-              onCategoryEdit={openCategoryModal}
-              onCategoryDelete={confirmDelete}
-              submitting={submitting}
-            />
-          </section>
+          <span className="font-label text-label-md text-light-on-surface-variant">
+            Detail Acara &amp; Manajemen Kategori Tribun
+          </span>
         </div>
 
-        {/* Mobile Sidebar Drawer */}
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 z-50 lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="drawer-title"
-          >
-            {/* Overlay */}
+        {/* Event Summary Banner Card */}
+        <section className="bg-light-surface-container-lowest border border-admin-outline rounded-xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
             <div
-              className="fixed inset-0 bg-light-inverse-surface/60"
-              onClick={() => setSidebarOpen(false)}
-              aria-hidden="true"
-            />
-            {/* Drawer Panel */}
-            <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-light-surface-container-lowest border-l border-light-outline-variant shadow-lg overflow-y-auto duration-surface-enter ease-surface-enter">
-              <div className="p-4 border-b border-light-outline-variant">
-                <h2 id="drawer-title" className="font-headline text-title-lg text-admin-on-surface">Detail Acara</h2>
+              className="w-20 h-14 rounded-lg bg-light-surface-container object-cover flex-shrink-0"
+            >
+              {event.imageUrl ? (
+                <img
+                  src={event.imageUrl}
+                  alt={event.title}
+                  className="w-full h-full rounded-lg object-cover"
+                />
+              ) : (
+                <span className="material-symbols-outlined text-light-on-surface-variant w-full h-full flex items-center justify-center text-3xl">
+                  image
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`px-3 py-1 rounded-full font-label text-label-md ${
+                    isFootball
+                      ? "bg-brand-tint text-brand-deep"
+                      : "bg-admin-surface text-admin-on-surface border border-admin-outline"
+                  }`}
+                >
+                  {isFootball ? "Sepak Bola" : "Konser"}
+                </span>
+                <span className="bg-admin-surface border border-admin-outline text-admin-on-surface px-3 py-1 rounded-full font-mono text-mono-sm">
+                  {event.id}
+                </span>
               </div>
-              <EventHeaderCard
-                event={event}
-                onEdit={() => {
-                  openEventModal(event);
-                  setSidebarOpen(false);
-                }}
-                onDelete={() => {
-                  confirmDelete("event", event.id, event.title);
-                  setSidebarOpen(false);
-                }}
-                showBackButton
-                onBack={() => setSidebarOpen(false)}
+              <h1 className="font-headline text-headline-md text-admin-on-surface">
+                {event.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-4 text-body-md text-light-on-surface-variant">
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    calendar_today
+                  </span>
+                  <span>{formatDate(event.eventDate)} · {event.eventTime} {event.timeZone}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    location_on
+                  </span>
+                  <span>{event.venue}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => openEventModal(event)}
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-2 border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface text-admin-on-surface px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                edit
+              </span>
+              <span>Edit Acara</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openCategoryDrawer()}
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                add
+              </span>
+              <span>Tambah Kategori Tribun</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Event KPI Strip */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <KpiCard label="Kategori Tribun di Acara Ini" value={`${totalCategories} Kategori`} />
+          <KpiCard label="Total Kuota Kursi" value={`${formatNumber(totalQuota)} Kursi`} />
+          <KpiCard label="Sisa Kuota Tersedia" value={`${formatNumber(totalRemaining)} Kursi`} variant="brand" />
+        </section>
+
+        {/* Category Table Section */}
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h2 className="font-title text-title-lg text-admin-on-surface">Daftar Kategori Tribun</h2>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                Kelola harga, gate masuk, dan kuota tiket per kategori untuk acara ini.
+              </p>
+            </div>
+
+            <div className="w-full sm:w-64 flex items-center bg-light-surface-container-lowest border border-admin-outline focus-within:border-brand-blue rounded-lg px-3 py-1.5">
+              <span className="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">
+                search
+              </span>
+              <input
+                type="search"
+                placeholder="Cari kategori atau gate..."
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full border-0 bg-transparent px-2 py-1 font-body text-body-md text-admin-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
               />
             </div>
           </div>
-        )}
+
+          <div className="overflow-x-auto rounded-xl bg-light-surface-container-lowest border border-admin-outline shadow-sm">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-admin-outline bg-admin-surface">
+                  <th className="p-4 font-label text-label-md text-admin-on-surface">Nama Kategori</th>
+                  <th className="p-4 font-label text-label-md text-admin-on-surface">Gate Akses</th>
+                  <th className="p-4 font-label text-label-md text-admin-on-surface">Harga Tiket</th>
+                  <th className="p-4 font-label text-label-md text-admin-on-surface">Kuota (Sisa / Total)</th>
+                  <th className="p-4 font-label text-label-md text-admin-on-surface">Status</th>
+                  <th className="p-4 font-label text-label-md text-admin-on-surface text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-admin-outline text-body-md">
+                {event.categories.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-4 text-center text-light-on-surface-variant">
+                      Belum ada kategori tribun. Klik "Tambah Kategori Tribun" untuk memulai.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredCategories.map((cat) => (
+                    <tr key={cat.id} className="hover:bg-admin-surface transition-colors duration-state-change">
+                      <td className="p-4 font-label text-label-lg text-admin-on-surface">{cat.name}</td>
+                      <td className="p-4 font-label text-label-md text-light-on-surface-variant">{cat.gate}</td>
+                      <td className="p-4 font-mono text-mono-sm text-admin-on-surface tabular-nums">{formatRupiah(cat.price)}</td>
+                      <td className="p-4 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{formatNumber(cat.remaining)} / {formatNumber(cat.quota)}</td>
+                      <td className="p-4">
+                        {cat.remaining <= 0 ? (
+                          <span className="inline-flex items-center gap-1.5 bg-light-surface-container-lowest border border-admin-outline text-danger px-3 py-1 rounded-full font-label text-label-md">
+                            <span className="w-2 h-2 rounded-full bg-danger" />
+                            Habis
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface px-3 py-1 rounded-full font-label text-label-md">
+                            <span className="w-2 h-2 rounded-full bg-success" />
+                            Tersedia
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-4 text-right">
+                        <div className="inline-flex items-center gap-2 justify-end">
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => openCategoryDrawer(cat)}
+                            className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => confirmDelete("category", cat.id, cat.name)}
+                            className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand transition-colors"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
 
-      {/* Modals */}
+      {/* Modals & Drawer */}
       <EventModal
         open={eventModal.open}
         mode={eventModal.mode}
@@ -283,13 +419,12 @@ const AdminEventDetailPage = () => {
         onSubmit={handleEventSubmit}
       />
 
-      <CategoryModal
-        open={categoryModal.open}
-        mode={categoryModal.mode}
-        category={categoryModal.category}
-        events={event ? [event] : []}
-        defaultEventId={eventId ?? undefined}
-        onClose={() => setCategoryModal({ open: false, mode: "create" })}
+      <CategoryDrawer
+        open={categoryDrawer.open}
+        mode={categoryDrawer.mode}
+        category={categoryDrawer.category}
+        eventTitle={event.title}
+        onClose={() => setCategoryDrawer({ open: false, mode: "create" })}
         onSubmit={handleCategorySubmit}
       />
 
