@@ -4,6 +4,7 @@ export interface EventCategoryRecord {
   id: string;
   eventId: string;
   name: string;
+  gate: string;
   price: number;
   quota: number;
   sold: number;

@@ -16,8 +16,10 @@ export type AdminEventInput = z.infer<typeof adminEventSchema>;
 
 export const AdminCategoryInput = z.object({
   name: z.string().min(1, "Nama harus diisi"),
+  gate: z.string().min(1, "Gate harus diisi"),
   price: z.number().int().positive("Harga harus positif"),
   quota: z.number().int().nonnegative("Kuota harus nol atau positif"),
+  remaining: z.number().int().nonnegative("Sisa kuota harus nol atau positif"),
 }).strict();
 
 export const AdminCategoryForm = AdminCategoryInput.extend({

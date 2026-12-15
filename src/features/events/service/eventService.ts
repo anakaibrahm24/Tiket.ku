@@ -5,6 +5,7 @@ interface CategoryRow {
   id: string;
   event_id: string;
   name: string;
+  gate?: string;
   price: number;
   quota: number;
   sold: number;
@@ -41,6 +42,7 @@ const mapEvent = (row: EventRow): EventRecord => ({
     id: category.id,
     eventId: category.event_id,
     name: category.name,
+    gate: category.gate ?? "",
     price: category.price,
     quota: category.quota,
     sold: category.sold,

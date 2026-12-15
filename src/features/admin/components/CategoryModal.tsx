@@ -9,8 +9,10 @@ import type { EventRecord, EventCategoryRecord } from "@/features/events/types/e
 
 const emptyForm: AdminCategoryInput = {
   name: "",
+  gate: "",
   price: 0,
   quota: 0,
+  remaining: 0,
 };
 
 interface CategoryModalProps {
@@ -50,8 +52,10 @@ export const CategoryModal = ({
       if (mode === "edit" && category) {
         reset({
           name: category.name,
+          gate: category.gate ?? "",
           price: category.price,
           quota: category.quota,
+          remaining: category.remaining,
           sold: category.sold,
         });
         setSelectedEventId(category.eventId ?? defaultEventId ?? events[0]?.id ?? "");
@@ -67,8 +71,10 @@ export const CategoryModal = ({
     try {
       const payload: AdminCategoryInput = {
         name: data.name,
+        gate: data.gate ?? "",
         price: data.price,
         quota: data.quota,
+        remaining: data.remaining ?? 0,
       };
       await onSubmit(payload, selectedEventId);
       onClose();
@@ -140,6 +146,22 @@ export const CategoryModal = ({
             )}
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label className="font-label text-label-md text-admin-on-surface">
+              Gate Akses
+            </label>
+            <input
+              {...register("gate")}
+              type="text"
+              required
+              placeholder="Misal: Gate 5–8"
+              className="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+            />
+            {errors.gate && (
+              <p className="font-label text-label-md text-danger">{errors.gate.message}</p>
+            )}
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="font-label text-label-md text-admin-on-surface">
@@ -175,6 +197,24 @@ export const CategoryModal = ({
                 <p className="font-label text-label-md text-danger">{errors.quota.message}</p>
               )}
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="font-label text-label-md text-admin-on-surface">
+              Sisa Kuota Tersedia
+            </label>
+            <input
+              {...register("remaining", { valueAsNumber: true })}
+              type="number"
+              required
+              min={0}
+              step={1}
+              placeholder="1000"
+              className="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+            />
+            {errors.remaining && (
+              <p className="font-label text-label-md text-danger">{errors.remaining.message}</p>
+            )}
           </div>
         </div>
 
