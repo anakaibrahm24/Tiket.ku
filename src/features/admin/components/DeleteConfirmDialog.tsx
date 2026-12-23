@@ -42,7 +42,7 @@ export const DeleteConfirmDialog = ({
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface"
+              className="cursor-pointer px-4 py-2.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface"
             >
               Batal
             </button>
@@ -50,7 +50,7 @@ export const DeleteConfirmDialog = ({
               type="button"
               onClick={onConfirm}
               disabled={confirming}
-              className="px-4 py-2.5 rounded-lg bg-admin-brand hover:bg-danger text-light-on-primary font-label text-label-lg disabled:opacity-50"
+              className="cursor-pointer px-4 py-2.5 rounded-lg bg-admin-brand hover:bg-danger text-light-on-primary font-label text-label-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {confirming ? "Menghapus..." : "Hapus Permanen"}
             </button>

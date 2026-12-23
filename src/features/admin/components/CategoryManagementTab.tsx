@@ -61,7 +61,7 @@ export const CategoryManagementTab = ({
           </h3>
           <button
             type="button"
-            className="btn btn-primary shrink-0"
+            className="btn btn-primary shrink-0 cursor-pointer"
             onClick={onCreate}
             disabled={submitting}
           >

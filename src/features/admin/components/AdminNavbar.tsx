@@ -11,7 +11,7 @@ export const AdminNavbar = ({ onLogout }: AdminNavbarProps) => {
   return (
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-20 flex items-center justify-between gap-6">
       <div className="flex items-center gap-6">
-        <Link to="/" className="inline-flex items-center gap-2.5 shrink-0">
+        <Link to="/" className="inline-flex cursor-pointer items-center gap-2.5 shrink-0">
           <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-blue text-light-on-primary">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               confirmation_number
@@ -34,7 +34,7 @@ export const AdminNavbar = ({ onLogout }: AdminNavbarProps) => {
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-brand transition-colors duration-state-change"
+          className="inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-brand transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
             logout

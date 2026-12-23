@@ -61,7 +61,9 @@ export const EventsTable = ({ events, onNavigate }: EventsTableProps) => (
               <td className="p-4 text-light-on-surface-variant tabular-nums">
                 {formatDateTime(event.eventDate, event.eventTime)}
               </td>
-              <td className="p-4 text-light-on-surface-variant">{event.venue}</td>
+              <td className="p-4 text-right">
+            <span className="material-symbols-outlined text-title-md text-light-on-surface-variant">chevron_right</span>
+          </td>
             </tr>
           ))
         )}

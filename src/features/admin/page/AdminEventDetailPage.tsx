@@ -221,7 +221,7 @@ const AdminEventDetailPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/admin"
-            className="inline-flex items-center gap-2 font-label text-label-lg text-brand-deep hover:text-brand-blue transition-colors duration-state-change"
+            className="inline-flex cursor-pointer items-center gap-2 font-label text-label-lg text-brand-deep hover:text-brand-blue transition-colors duration-state-change"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               arrow_back
@@ -291,7 +291,7 @@ const AdminEventDetailPage = () => {
               type="button"
               onClick={() => openEventModal(event)}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface text-admin-on-surface px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface text-admin-on-surface px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 edit
@@ -302,7 +302,7 @@ const AdminEventDetailPage = () => {
               type="button"
               onClick={() => openCategoryDrawer()}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 add
@@ -387,7 +387,7 @@ const AdminEventDetailPage = () => {
                             type="button"
                             disabled={submitting}
                             onClick={() => openCategoryDrawer(cat)}
-                            className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface"
+                            className="cursor-pointer px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface disabled:cursor-not-allowed"
                           >
                             Edit
                           </button>
@@ -395,7 +395,7 @@ const AdminEventDetailPage = () => {
                             type="button"
                             disabled={submitting}
                             onClick={() => confirmDelete("category", cat.id, cat.name)}
-                            className="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand transition-colors"
+                            className="cursor-pointer px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand transition-colors disabled:cursor-not-allowed"
                           >
                             Hapus
                           </button>

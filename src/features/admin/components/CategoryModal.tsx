@@ -104,7 +104,7 @@ export const CategoryModal = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface"
+            className="inline-flex cursor-pointer items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               close
@@ -222,14 +222,14 @@ export const CategoryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface"
+            className="cursor-pointer px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="px-5 py-2 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg disabled:opacity-50"
+            className="cursor-pointer px-5 py-2 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? "Menyimpan..." : "Simpan Kategori"}
           </button>

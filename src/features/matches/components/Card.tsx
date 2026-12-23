@@ -12,7 +12,7 @@ const MatchScheduleCard: React.FC<MatchPayload & MatchCardProps> = ({
   onClick,
 }) => {
   return (
-    <div className="grid grid-cols-3 grid-rows[auto_1fr]" onClick={onClick}>
+    <div className="grid cursor-pointer grid-cols-3 grid-rows[auto_1fr]" onClick={onClick}>
       <TeamSection {...team_home} />
 
       <section className="flex justify-center items-center flex-col bg-gray-600 cursor-pointer">

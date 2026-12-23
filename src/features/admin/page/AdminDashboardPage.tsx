@@ -137,7 +137,7 @@ const AdminDashboardPage = () => {
               <button
                 type="button"
                 onClick={() => openEventModal()}
-                className="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change shrink-0"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 bg-brand-blue hover:bg-brand-deep text-light-on-primary px-5 py-2.5 rounded-lg font-label text-label-lg transition-colors duration-state-change shrink-0"
               >
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                   add
@@ -154,7 +154,7 @@ const AdminDashboardPage = () => {
                     key={type}
                     type="button"
                     onClick={() => setEventTypeFilter(type)}
-                    className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors duration-state-change ${
+                    className={`cursor-pointer px-4 py-2 rounded-lg font-label text-label-md transition-colors duration-state-change ${
                       eventTypeFilter === type
                         ? "bg-brand-blue text-light-on-primary"
                         : "bg-light-surface-container-lowest border border-admin-outline text-admin-on-surface hover:bg-admin-surface"
