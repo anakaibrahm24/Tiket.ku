@@ -21,11 +21,14 @@ export const Searchbar = ({
         onSearch?.(value);
       }}
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg border border-line-soft bg-surface-white p-1.5 shadow-sm focus-within:border-brand-blue",
+        "flex w-full items-center gap-2 rounded-lg border border-light-outline-variant bg-light-surface-bright p-1.5 shadow-sm focus-within:border-brand-blue motion-reduce:transition-none transition-colors duration-150",
         className
       )}
     >
-      <span className="material-symbols-outlined pl-3 text-title-lg text-ink-500">
+      <span
+        className="material-symbols-outlined pl-3 text-title-lg text-light-outline"
+        aria-hidden="true"
+      >
         search
       </span>
       <input
@@ -33,7 +36,7 @@ export const Searchbar = ({
         type="search"
         aria-label="Kolom pencarian"
         placeholder={placeholder}
-        className="w-full border-0 bg-transparent px-3 py-2.5 font-body text-body-md text-ink-900 placeholder:text-ink-500 focus:ring-0"
+        className="w-full border-0 bg-transparent px-3 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0"
       />
       <Button type="submit" label="Cari" variant="primary" className="shrink-0" />
     </form>

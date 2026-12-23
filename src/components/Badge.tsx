@@ -2,19 +2,18 @@ import { cn } from "@/lib/utils";
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: "brand" | "sky" | "neutral" | "outline" | "dark" | "status" | "timer";
+  variant?: "brand" | "sky" | "neutral" | "outline" | "dark" | "status";
   className?: string;
 }
 
 export const Badge = ({ children, variant = "neutral", className = "" }: BadgeProps) => {
   const variants: Record<string, string> = {
-    brand: "bg-brand-blue text-surface-white",
-    sky: "bg-brand-sky text-ink-900",
-    neutral: "bg-surface-muted text-ink-700",
-    outline: "border border-line-soft text-ink-900 bg-transparent",
-    dark: "bg-night-950 text-surface-white",
+    brand: "bg-brand-blue text-light-on-primary",
+    sky: "bg-brand-sky text-light-on-surface",
+    neutral: "bg-light-surface-container-high text-light-on-surface-variant",
+    outline: "border border-light-outline-variant text-light-on-surface bg-transparent",
+    dark: "bg-light-inverse-surface text-light-inverse-on-surface",
     status: "bg-brand-tint text-brand-deep",
-    timer: "bg-brand-tint text-brand-deep font-mono text-mono-sm",
   };
 
   return (

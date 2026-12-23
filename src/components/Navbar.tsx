@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useSession } from "@/hooks/useSession";
+import { SkipLink } from "./SkipLink";
 
 const initialsFrom = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -17,6 +18,7 @@ export const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isProfileOpen) return;
@@ -40,6 +42,11 @@ export const Navbar = () => {
   }, [isProfileOpen]);
 
   useEffect(() => {
+    if (!isProfileOpen) return;
+    menuRef.current?.focus();
+  }, [isProfileOpen]);
+
+  useEffect(() => {
     if (!isMobileMenuOpen) return;
     const keyHandler = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsMobileMenuOpen(false);
@@ -58,10 +65,11 @@ export const Navbar = () => {
 
   return (
     <nav className="relative sticky top-0 z-50 flex h-20 w-full items-center justify-between gap-6 border-b border-light-outline-variant bg-light-surface px-6 print:hidden lg:px-8">
+      <SkipLink />
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 text-light-on-surface"
+        className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg text-light-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue motion-reduce:transition-none transition-colors duration-150"
         aria-label="Beranda Tiket.ku">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-blue text-light-on-primary">
           <span
@@ -75,11 +83,20 @@ export const Navbar = () => {
 
       <nav
         aria-label="Navigasi utama"
-        className="hidden items-center gap-8 md:flex">
+        className="hidden items-center gap-8 md:flex"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const target = e.currentTarget.querySelector(
+              "button:not([aria-disabled='true'])"
+            ) as HTMLButtonElement;
+            target?.click();
+          }
+        }}>
         <button
           type="button"
           onClick={() => navigate("/events")}
-          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer">
+          className="border-b-2 border-brand-blue py-1 font-label text-label-lg text-brand-deep cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue motion-reduce:transition-none transition-colors duration-150">
           Jadwal
         </button>
         <button

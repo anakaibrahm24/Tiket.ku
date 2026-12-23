@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import Button from "@/components/Button";
+import StatusBadge from "@/components/StatusBadge";
 import type { OrderHistoryItem } from "@/features/orders/types/orderHistory.types";
 import type { OrderRecord } from "@/features/orders/types/order.types";
 
@@ -19,14 +20,14 @@ const formatCreatedAt = (value: string): string =>
     timeZone: "Asia/Jakarta",
   }).format(new Date(value))} WIB`;
 
-const statusMeta: Record<OrderRecord["status"], { label: string; className: string }> = {
-  pending: { label: "Menunggu Bayar", className: "bg-brand-tint text-brand-deep" },
-  paid: { label: "Selesai", className: "border border-success text-success" },
-  cancelled: { label: "Dibatalkan", className: "border border-danger text-danger" },
+const statusMeta: Record<OrderRecord["status"], { label: string; variant: "pending" | "success" | "error" }> = {
+  pending: { label: "Menunggu Bayar", variant: "pending" },
+  paid: { label: "Selesai", variant: "success" },
+  cancelled: { label: "Dibatalkan", variant: "error" },
 };
 
 const primaryLinkClass =
-  "inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue";
+  "inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest";
 
 export const OrderHistoryCard = ({ item, onDetail }: OrderHistoryCardProps) => {
   const { order, event } = item;
@@ -51,11 +52,7 @@ export const OrderHistoryCard = ({ item, onDetail }: OrderHistoryCardProps) => {
             <span className="break-all font-mono text-mono-sm tabular-nums text-light-on-surface">{order.id}</span>
             <span className="font-body text-body-md text-light-outline">{formatCreatedAt(order.createdAt)}</span>
           </div>
-          <span
-            className={`inline-flex w-fit shrink-0 items-center rounded-full px-3 py-1 font-label text-label-md ${status.className}`}
-          >
-            {status.label}
-          </span>
+          <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
         </div>
 
         <div className="flex flex-col gap-1">
