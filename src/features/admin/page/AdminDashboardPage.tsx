@@ -3,7 +3,6 @@ import { AdminNavbar } from "@/features/admin/components/AdminNavbar";
 import { KpiCard } from "@/features/admin/components/KpiCard";
 import { EventsTable } from "@/features/admin/components/EventsTable";
 import { EventModal } from "@/features/admin/components/EventModal";
-import { DeleteConfirmDialog } from "@/features/admin/components/DeleteConfirmDialog";
 import { ToastNotification } from "@/features/admin/components/ToastNotification";
 import { adminEventService } from "@/features/admin/service/eventService";
 import { mapAdminError } from "@/features/admin/service/errorMapper";
@@ -13,13 +12,6 @@ import type { AdminEventInput } from "@/features/admin/schemas/adminSchemas";
 import { useNavigate } from "react-router-dom";
 
 type EventTypeFilter = "all" | "football" | "concert";
-
-interface DeleteConfirmState {
-  open: boolean;
-  kind: "event";
-  id: string;
-  label: string;
-}
 
 interface ToastState {
   message: string;
@@ -44,10 +36,7 @@ const AdminDashboardPage = () => {
     mode: "create" | "edit";
     event?: EventRecord;
   }>({ open: false, mode: "create" });
-  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirmState | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
-
   // Data fetching
   const refreshAll = useCallback(async () => {
     setIsLoading(true);
@@ -96,7 +85,6 @@ const AdminDashboardPage = () => {
 
   // Event handlers
   const handleEventSubmit = async (data: AdminEventInput) => {
-    setSubmitting(true);
     try {
       if (eventModal.event) {
         await adminEventService.updateEvent(eventModal.event.id, data);
@@ -108,24 +96,6 @@ const AdminDashboardPage = () => {
       await refreshAll();
     } catch (e) {
       setToast({ message: mapAdminError(e), type: "error" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deleteConfirm) return;
-    setSubmitting(true);
-    try {
-      await adminEventService.deleteEvent(deleteConfirm.id);
-      setToast({ message: "Acara telah dihapus", type: "success" });
-      setDeleteConfirm(null);
-      await refreshAll();
-    } catch (e) {
-      setToast({ message: mapAdminError(e), type: "error" });
-      setDeleteConfirm(null);
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -135,10 +105,6 @@ const AdminDashboardPage = () => {
       mode: event ? "edit" : "create",
       event,
     });
-  };
-
-  const confirmDelete = (id: string, label: string) => {
-    setDeleteConfirm({ open: true, kind: "event", id, label });
   };
 
   return (
@@ -224,8 +190,6 @@ const AdminDashboardPage = () => {
             ) : (
               <EventsTable
                 events={filteredEvents}
-                onEdit={openEventModal}
-                onDelete={(ev) => confirmDelete(ev.id, ev.title)}
                 onNavigate={(id) => navigate(`/admin/events/${id}`)}
               />
             )}
@@ -240,15 +204,6 @@ const AdminDashboardPage = () => {
         event={eventModal.event}
         onClose={() => setEventModal({ open: false, mode: "create" })}
         onSubmit={handleEventSubmit}
-      />
-
-      <DeleteConfirmDialog
-        open={deleteConfirm?.open ?? false}
-        title="Hapus Acara?"
-        desc={`Apakah Anda yakin ingin menghapus "${deleteConfirm?.label}"? Tindakan ini tidak dapat dibatalkan.`}
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteConfirm(null)}
-        confirming={submitting}
       />
 
       <ToastNotification
