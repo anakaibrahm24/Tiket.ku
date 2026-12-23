@@ -8,28 +8,28 @@ import { useEffect } from "react";
 
 const events = [
   {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
+    category: "Olahraga",
+    status: "available" as const,
+    date: "12 Januari 2027",
+    title: "Final Liga 1 Indonesia",
+    location: "Stadion Utama GBK",
+    price: "Rp 150.000",
   },
   {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
+    category: "Konser",
+    status: "low" as const,
+    date: "25 Januari 2027",
+    title: "Konser Akbar Sheila On 7",
+    location: "Stadion Utama GBK",
+    price: "Rp 450.000",
   },
   {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
+    category: "Esports",
+    status: "sold-out" as const,
+    date: "05 Februari 2027",
+    title: "Grand Final MPL ID S19",
+    location: "Istora Senayan",
+    price: "Rp 100.000",
   },
 ];
 
@@ -143,7 +143,7 @@ const HomePage = () => {
                 <Button
                   type="button"
                   label="Lihat Venue GBK"
-                  variant="glass"
+                  variant="ghost"
                   onClick={() => scrollTo("venue-gbk")}
                 />
               </div>
