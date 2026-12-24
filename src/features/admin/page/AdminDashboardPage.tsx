@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { AdminNavbar } from "@/features/admin/components/AdminNavbar";
+import { AdminDashboardSkeleton } from "@/features/admin/components/AdminDashboardSkeleton";
 import { KpiCard } from "@/features/admin/components/KpiCard";
 import { EventsTable } from "@/features/admin/components/EventsTable";
 import { EventModal } from "@/features/admin/components/EventModal";
@@ -184,9 +185,10 @@ const AdminDashboardPage = () => {
 
             {/* Events Table */}
             {isLoading ? (
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                Memuat acara...
-              </p>
+              <div role="status" className="flex flex-col gap-2">
+                <span className="sr-only">Memuat acara...</span>
+                <AdminDashboardSkeleton />
+              </div>
             ) : (
               <EventsTable
                 events={filteredEvents}

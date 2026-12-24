@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AdminNavbar } from "@/features/admin/components/AdminNavbar";
+import { AdminEventDetailSkeleton } from "@/features/admin/components/AdminEventDetailSkeleton";
 import { EventModal } from "@/features/admin/components/EventModal";
 import { CategoryDrawer } from "@/features/admin/components/CategoryDrawer";
 import { DeleteConfirmDialog } from "@/features/admin/components/DeleteConfirmDialog";
@@ -189,8 +190,11 @@ const AdminEventDetailPage = () => {
     return (
       <div className="min-h-screen flex flex-col bg-admin-surface text-admin-on-surface font-body">
         <AdminNavbar onLogout={logout} />
-        <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 flex items-center justify-center">
-          <p className="font-body text-body-md text-light-on-surface-variant">Memuat detail acara...</p>
+        <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 flex flex-col gap-6">
+          <div role="status" className="flex flex-col gap-6">
+            <span className="sr-only">Memuat detail acara...</span>
+            <AdminEventDetailSkeleton />
+          </div>
         </main>
       </div>
     );
