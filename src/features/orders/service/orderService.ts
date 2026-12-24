@@ -11,7 +11,7 @@ interface CreateOrderInput {
 
 interface CompletePaymentInput {
   orderId: string;
-  method: "card" | "bank";
+  method: "qris" | "va" | "card" | "bank";
 }
 
 interface CreateOrderResult {
@@ -69,10 +69,16 @@ export const createOrder = async ({
   return { orderId: result.order_id, totalAmount: result.total_amount };
 };
 
+const allowedPaymentMethods = ["qris", "va", "card", "bank"] as const;
+
 export const completePayment = async ({
   orderId,
   method,
 }: CompletePaymentInput): Promise<{ ticketId: string }> => {
+  if (!allowedPaymentMethods.includes(method as never)) {
+    throw new Error("Metode pembayaran tidak valid.");
+  }
+
   const { data, error } = await supabase.rpc("complete_payment", {
     p_order_id: orderId,
     p_payment_method: method,

@@ -23,6 +23,16 @@ interface TicketView {
 const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 
+const paymentLabels: Record<Exclude<OrderRecord["paymentMethod"], null>, string> = {
+  qris: "QRIS",
+  va: "Transfer Virtual Account",
+  card: "Kartu Debit / Kredit",
+  bank: "Transfer Bank",
+};
+
+const paymentLabel = (method: OrderRecord["paymentMethod"]) =>
+  method ? paymentLabels[method] : "Belum dipilih";
+
 const TicketPage = () => {
   const { orderId = "" } = useParams();
 
@@ -75,11 +85,11 @@ const TicketPage = () => {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface print:bg-white print:px-0 print:py-0">
+      <main className="min-h-screen bg-light-surface text-light-on-surface print:bg-white print:px-0 print:py-0">
         <Navbar />
         <div
           role="status"
-          className="mx-auto flex max-w-3xl flex-col gap-6 print:max-w-none"
+          className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-10 print:max-w-none"
         >
           <span className="sr-only">Memuat e-ticket...</span>
           <TicketSkeleton />
@@ -90,7 +100,7 @@ const TicketPage = () => {
 
   if (error || !view) {
     return (
-      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+      <main className="min-h-screen bg-light-surface text-light-on-surface">
         <Navbar />
         <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
           <p className="font-body text-body-md text-danger">{error ?? "E-ticket tidak tersedia."}</p>
@@ -105,9 +115,9 @@ const TicketPage = () => {
   const { order, event, ticket, qrDataUrl } = view;
 
   return (
-    <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface print:bg-white print:px-0 print:py-0">
+    <main className="min-h-screen bg-light-surface text-light-on-surface print:bg-white print:px-0 print:py-0">
       <Navbar />
-      <div className="mx-auto flex max-w-3xl flex-col gap-6 print:max-w-none">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-10 print:max-w-none">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span className="font-label text-label-md text-brand-deep">E-Tiket QR</span>
@@ -157,6 +167,10 @@ const TicketPage = () => {
               <span className="font-mono text-mono-sm tabular-nums text-brand-deep">
                 {formatRupiah(order.totalAmount)}
               </span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="font-label text-label-md text-light-outline">Metode Pembayaran</span>
+              <span className="font-body text-body-lg">{paymentLabel(order.paymentMethod)}</span>
             </div>
           </div>
 
