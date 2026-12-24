@@ -18,8 +18,10 @@ const statusMeta: Record<OrderRecord["status"], { label: string; variant: "pendi
   cancelled: { label: "Dibatalkan", variant: "error" },
 };
 
-const paymentLabels: Record<NonNullable<OrderRecord["paymentMethod"]>, string> = {
-  card: "Kartu",
+const paymentLabels: Record<Exclude<OrderRecord["paymentMethod"], null>, string> = {
+  qris: "QRIS",
+  va: "Transfer Virtual Account",
+  card: "Kartu Debit / Kredit",
   bank: "Transfer Bank",
 };
 
@@ -38,7 +40,8 @@ export const OrderDetailDialog = ({ item, onClose }: OrderDetailDialogProps) => 
   }, [item]);
 
   const status = item ? statusMeta[item.order.status] : null;
-  const paymentLabel = item?.order.paymentMethod ? paymentLabels[item.order.paymentMethod] : "Belum dipilih";
+  const paymentMethod = item?.order?.paymentMethod;
+  const paymentLabel = paymentMethod ? paymentLabels[paymentMethod] : "Belum dipilih";
 
   return (
     <dialog
