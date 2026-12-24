@@ -15,6 +15,6 @@ export interface OrderRecord {
   items: OrderItemRecord[];
   totalAmount: number;
   status: "pending" | "paid" | "cancelled";
-  paymentMethod: "card" | "bank" | null;
+  paymentMethod: "qris" | "va" | "card" | "bank" | null;
   createdAt: string;
 }
