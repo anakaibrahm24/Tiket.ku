@@ -7,6 +7,7 @@ import { getSession } from "@/features/auth/service/authService";
 import { useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
 
 import { CheckoutSkeleton } from "@/features/checkout/components/CheckoutSkeleton";
+import QRDummy from "@/components/QRDummy";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { completePayment, createOrder } from "@/features/orders/service/orderService";
@@ -47,6 +48,9 @@ const CheckoutPage = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<'idle' | 'paying' | 'success' | 'error'>('idle');
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   const category = useMemo(
     () => event?.categories.find((item) => item.id === categoryId) ?? null,
@@ -105,12 +109,35 @@ const CheckoutPage = () => {
     };
   }, [eventId, categoryId, qty, setValue]);
 
+  // Hitung mundur sebelum konfirmasi pembayaran QRIS dianggap berhasil.
+  useEffect(() => {
+    if (paymentStatus !== "paying") return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [paymentStatus]);
+
+  useEffect(() => {
+    if (secondsLeft > 0 || paymentStatus !== "paying") return;
+    setPaymentStatus("success");
+  }, [secondsLeft, paymentStatus]);
+
+  // Arahkan ke halaman e-tiket setelah pembayaran berhasil.
+  useEffect(() => {
+    if (paymentStatus !== "success" || !orderId) return;
+    navigate(`/orders/${orderId}/ticket`);
+  }, [paymentStatus, orderId, navigate]);
+
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
+    setPaymentStatus("idle");
+    setSecondsLeft(0);
+    setOrderId(null);
     setIsSubmitting(true);
 
     try {
-      const { orderId } = await createOrder({
+      const { orderId: newOrderId } = await createOrder({
         eventId,
         items: [{ categoryId, qty: values.qty }],
         buyer: {
@@ -121,12 +148,21 @@ const CheckoutPage = () => {
         },
       });
 
+      setOrderId(newOrderId);
+
       await completePayment({
-        orderId,
-        method: values.paymentMethod === "card" ? "card" : "bank",
+        orderId: newOrderId,
+        method: values.paymentMethod,
       });
-      navigate(`/orders/${orderId}/ticket`);
+
+      if (values.paymentMethod === "qris") {
+        setPaymentStatus("paying");
+        setSecondsLeft(5);
+      } else {
+        setPaymentStatus("success");
+      }
     } catch (error) {
+      setPaymentStatus("error");
       setSubmitError(error instanceof Error ? error.message : "Pembayaran gagal. Coba lagi.");
     } finally {
       setIsSubmitting(false);
@@ -346,9 +382,29 @@ const CheckoutPage = () => {
                 </div>
               ) : null}
 
-              <Button type="submit" disabled={isSubmitting} className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep">
-                {isSubmitting ? "Memproses pembayaran…" : `Bayar ${formatRupiah(total)}`}
-              </Button>
+              {paymentStatus === "paying" && orderId && paymentMethod === "qris" ? (
+                <div className="flex flex-col items-center gap-4">
+                  <QRDummy orderId={orderId} />
+                  <p className="font-label text-label-md text-light-on-surface-variant">
+                    Pindai QR untuk membayar · waktu tersisa {secondsLeft} detik
+                  </p>
+                </div>
+              ) : paymentStatus === "success" ? (
+                <div className="flex flex-col items-center gap-2">
+                  <p className="font-body text-body-md text-brand-deep">Pembayaran berhasil.</p>
+                  <p className="font-label text-label-md text-light-on-surface-variant">
+                    E-tiket QR sedang diproses…
+                  </p>
+                </div>
+              ) : (
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+                >
+                  {isSubmitting ? "Memproses pembayaran…" : `Bayar ${formatRupiah(total)}`}
+                </Button>
+              )}
 
               <p className="text-center font-label text-label-md text-light-outline">
                 Transaksi simulasi · E-tiket QR langsung terbit setelah pembayaran
