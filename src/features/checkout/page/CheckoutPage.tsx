@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import Button from "@/components/Button";
 import InputField from "@/components/InputField";
@@ -7,6 +7,7 @@ import { getSession } from "@/features/auth/service/authService";
 import { useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
 
 import { CheckoutSkeleton } from "@/features/checkout/components/CheckoutSkeleton";
+import type { CheckoutSchema } from "@/features/checkout/schema/checkoutSchema";
 import QRDummy from "@/components/QRDummy";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
@@ -18,10 +19,54 @@ import Navbar from "@/components/Navbar";
 
 const PAYMENT_OPTIONS: Array<{ label: string; value: CheckoutPaymentMethod }> = [
   { label: "QRIS Instan", value: "qris" },
-  { label: "Transfer Virtual Account", value: "va" },
+  { label: "Transfer Bank (VA)", value: "va" },
   { label: "Kartu Debit / Kredit", value: "card" },
-  { label: "Transfer Bank", value: "bank" },
 ];
+
+const PAYMENT_CONFIRMATION_SECONDS = 5;
+
+const generateDummyVa = (orderId: string) => {
+  let hash = 0;
+  for (const char of orderId) hash = (hash * 31 + char.charCodeAt(0)) % 100000;
+  return String(8001 + (hash % 9000)).padStart(8, "0");
+};
+
+const generateDummyCard = (orderId: string) => {
+  let hash = 0;
+  for (const char of orderId) hash = (hash * 31 + char.charCodeAt(0)) % 10000;
+  return `•••• •••• •••• ${String(1000 + (hash % 9000)).padStart(4, "0")}`;
+};
+
+const PaymentWaitingPanel = ({
+  method,
+  orderId,
+  secondsLeft,
+}: {
+  method: CheckoutPaymentMethod;
+  orderId: string;
+  secondsLeft: number;
+}) => (
+  <div className="flex flex-col items-center gap-4 text-center">
+    {method === "qris" ? (
+      <QRDummy orderId={orderId} />
+    ) : method === "va" ? (
+      <div className="flex flex-col items-center gap-1">
+        <span className="font-label text-label-md text-light-on-surface-variant">Nomor Virtual Account</span>
+        <span className="font-mono text-mono-lg tracking-widest text-brand-deep">{generateDummyVa(orderId)}</span>
+        <span className="font-body text-body-sm text-light-on-surface-variant">Transfer ke nomor ini untuk menyelesaikan pembayaran</span>
+      </div>
+    ) : (
+      <div className="flex flex-col items-center gap-1">
+        <span className="font-label text-label-md text-light-on-surface-variant">Kartu yang akan diproses</span>
+        <span className="font-mono text-mono-lg tracking-widest text-brand-deep">{generateDummyCard(orderId)}</span>
+        <span className="font-body text-body-sm text-light-on-surface-variant">Data kartu uji coba, tidak disimpan</span>
+      </div>
+    )}
+    <p className="font-label text-label-md text-light-on-surface-variant">
+      Menunggu konfirmasi pembayaran · waktu tersisa {secondsLeft} detik
+    </p>
+  </div>
+);
 
 const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
@@ -34,7 +79,6 @@ const CheckoutPage = () => {
   const qtyParam = Number(searchParams.get("qty"));
   const qty = Number.isInteger(qtyParam) && qtyParam > 0 ? qtyParam : 0;
 
-  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -52,6 +96,7 @@ const CheckoutPage = () => {
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'paying' | 'success' | 'error'>('idle');
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderMethod, setOrderMethod] = useState<CheckoutPaymentMethod | null>(null);
 
   const category = useMemo(
     () => event?.categories.find((item) => item.id === categoryId) ?? null,
@@ -110,31 +155,34 @@ const CheckoutPage = () => {
     };
   }, [eventId, categoryId, qty, setValue]);
 
-  // Hitung mundur sebelum konfirmasi pembayaran QRIS dianggap berhasil.
+  // Hitung mundur sebelum konfirmasi pembayaran dianggap berhasil.
   useEffect(() => {
     if (paymentStatus !== "paying") return;
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [paymentStatus]);
+    if (secondsLeft <= 0) {
+      setPaymentStatus("success");
+      return;
+    }
+    const timer = setTimeout(() => setSecondsLeft((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [paymentStatus, secondsLeft]);
 
-  useEffect(() => {
-    if (secondsLeft > 0 || paymentStatus !== "paying") return;
-    setPaymentStatus("success");
-  }, [secondsLeft, paymentStatus]);
-
-  // Arahkan ke halaman e-tiket setelah pembayaran berhasil.
-  useEffect(() => {
-    if (paymentStatus !== "success" || !orderId) return;
-    navigate(`/orders/${orderId}/ticket`);
-  }, [paymentStatus, orderId, navigate]);
+  const completeCurrentPayment = async () => {
+    if (!orderId || !orderMethod) return;
+    try {
+      await completePayment({ orderId, method: orderMethod });
+      setPaymentStatus("success");
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Pembayaran gagal. Coba lagi.");
+      setPaymentStatus("error");
+    }
+  };
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
-    setPaymentStatus("idle");
     setSecondsLeft(0);
     setOrderId(null);
+    setOrderMethod(null);
+    setPaymentStatus("idle");
     setIsSubmitting(true);
 
     try {
@@ -150,21 +198,12 @@ const CheckoutPage = () => {
       });
 
       setOrderId(newOrderId);
-
-      await completePayment({
-        orderId: newOrderId,
-        method: values.paymentMethod,
-      });
-
-      if (values.paymentMethod === "qris") {
-        setPaymentStatus("paying");
-        setSecondsLeft(5);
-      } else {
-        setPaymentStatus("success");
-      }
+      setOrderMethod(values.paymentMethod);
+      setSecondsLeft(PAYMENT_CONFIRMATION_SECONDS);
+      setPaymentStatus("paying");
     } catch (error) {
-      setPaymentStatus("error");
-      setSubmitError(error instanceof Error ? error.message : "Pembayaran gagal. Coba lagi.");
+      setSubmitError(error instanceof Error ? error.message : "Gagal memesan tiket. Coba lagi.");
+      setPaymentStatus("idle");
     } finally {
       setIsSubmitting(false);
     }
@@ -200,6 +239,7 @@ const CheckoutPage = () => {
   }
 
   const total = category.price * qty;
+  const isFormLocked = paymentStatus === "paying" || paymentStatus === "success";
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
@@ -237,6 +277,7 @@ const CheckoutPage = () => {
                   required
                   error={errors.fullName?.message}
                   className="border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface"
+                  disabled={isFormLocked}
                   {...register("fullName")}
                 />
                 <InputField
@@ -244,6 +285,7 @@ const CheckoutPage = () => {
                   required
                   error={errors.identityNumber?.message}
                   className="border-light-outline-variant bg-light-surface-container-lowest font-mono text-light-on-surface"
+                  disabled={isFormLocked}
                   {...register("identityNumber")}
                 />
                 <InputField
@@ -252,6 +294,7 @@ const CheckoutPage = () => {
                   required
                   error={errors.email?.message}
                   className="border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface"
+                  disabled={isFormLocked}
                   {...register("email")}
                 />
                 <div className="flex flex-col gap-1.5">
@@ -261,6 +304,7 @@ const CheckoutPage = () => {
                   <select
                     id="gender"
                     className="h-11 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-3.5 font-body text-body-md text-light-on-surface focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+                    disabled={isFormLocked}
                     {...register("gender")}
                   >
                     <option value="Laki-laki">Laki-laki</option>
@@ -286,7 +330,8 @@ const CheckoutPage = () => {
                       label={option.label}
                       value={option.value}
                       selected={paymentMethod === option.value}
-                      onSelect={(value) => setValue("paymentMethod", value)}
+                      onSelect={(value) =>
+      setValue("paymentMethod", value as CheckoutSchema["paymentMethod"])}
                     />
                   ))}
                 </div>
@@ -315,6 +360,7 @@ const CheckoutPage = () => {
                       error={errors.cardNumber?.message}
                       placeholder="4532 •••• •••• 1920"
                       className="border-light-outline-variant bg-light-surface-container-lowest font-mono text-light-on-surface sm:col-span-3"
+                      disabled={isFormLocked}
                       {...register("cardNumber")}
                     />
                     <InputField
@@ -322,6 +368,7 @@ const CheckoutPage = () => {
                       error={errors.cardExpiry?.message}
                       placeholder="BB/TT"
                       className="border-light-outline-variant bg-light-surface-container-lowest font-mono text-light-on-surface sm:col-span-2"
+                      disabled={isFormLocked}
                       {...register("cardExpiry")}
                     />
                     <InputField
@@ -329,27 +376,12 @@ const CheckoutPage = () => {
                       error={errors.cardCvv?.message}
                       placeholder="123"
                       className="border-light-outline-variant bg-light-surface-container-lowest font-mono text-light-on-surface"
+                      disabled={isFormLocked}
                       {...register("cardCvv")}
                     />
                   </div>
                 ) : null}
 
-                {paymentMethod === "bank" ? (
-                  <div className="flex flex-col gap-1.5 pt-1">
-                    <label htmlFor="bank-choice" className="font-label text-label-md text-light-on-surface-variant">
-                      Pilih Bank
-                    </label>
-                    <select
-                      id="bank-choice"
-                      className="h-10 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-md text-light-on-surface focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
-                    >
-                      <option value="BCA">BCA</option>
-                      <option value="Mandiri">Mandiri</option>
-                      <option value="BNI">BNI</option>
-                      <option value="BRI">BRI</option>
-                    </select>
-                  </div>
-                ) : null}
               </div>
             </section>
           </div>
@@ -394,38 +426,55 @@ const CheckoutPage = () => {
                 </div>
               </div>
 
-              {submitError ? (
-                <div role="alert" className="rounded-lg border border-danger bg-danger/10 p-4 font-body text-body-md text-danger">
-                  {submitError}
-                </div>
-              ) : null}
-
-              {paymentStatus === "paying" && orderId && paymentMethod === "qris" ? (
-                <div className="flex flex-col items-center gap-4">
-                  <QRDummy orderId={orderId} />
-                  <p className="font-label text-label-md text-light-on-surface-variant">
-                    Pindai QR untuk membayar · waktu tersisa {secondsLeft} detik
-                  </p>
-                </div>
-              ) : paymentStatus === "success" ? (
-                <div className="flex flex-col items-center gap-2">
-                  <p className="font-body text-body-md text-brand-deep">Pembayaran berhasil.</p>
-                  <p className="font-label text-label-md text-light-on-surface-variant">
-                    E-tiket QR sedang diproses…
-                  </p>
-                </div>
+              {paymentStatus === "idle" || paymentStatus === "error" ? (
+                <>
+                  {submitError ? (
+                    <div role="alert" className="rounded-lg border border-danger bg-danger/10 p-4 font-body text-body-md text-danger">
+                      {submitError}
+                    </div>
+                  ) : null}
+                  {paymentStatus === "error" ? (
+                    <Button
+                      type="button"
+                      onClick={completeCurrentPayment}
+                      className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+                    >
+                      Coba lagi
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+                    >
+                      {isSubmitting ? "Memproses pembayaran…" : `Bayar ${formatRupiah(total)}`}
+                    </Button>
+                  )}
+                </>
+              ) : paymentStatus === "paying" ? (
+                <PaymentWaitingPanel
+                  method={orderMethod ?? paymentMethod}
+                  orderId={orderId ?? ""}
+                  secondsLeft={secondsLeft}
+                />
               ) : (
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
-                >
-                  {isSubmitting ? "Memproses pembayaran…" : `Bayar ${formatRupiah(total)}`}
-                </Button>
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <p className="font-body text-body-lg text-brand-deep">Pembayaran berhasil!</p>
+                  <p className="font-label text-label-md text-light-on-surface-variant">
+                    E-tiket siap diterbitkan.
+                  </p>
+                  <Button
+                    type="button"
+                    onClick={completeCurrentPayment}
+                    className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+                  >
+                    Lihat E-Tiket
+                  </Button>
+                </div>
               )}
 
               <p className="text-center font-label text-label-md text-light-outline">
-                Transaksi simulasi · E-tiket QR langsung terbit setelah pembayaran
+                Transaksi simulasi · E-tiket terbit setelah konfirmasi pembayaran
               </p>
             </div>
           </aside>

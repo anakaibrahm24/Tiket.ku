@@ -7,7 +7,7 @@ export const checkoutSchema = z
     email: z.string().email({ message: "Email tidak valid." }),
     gender: z.enum(["Laki-laki", "Perempuan"]),
     qty: z.coerce.number().int().min(1, { message: "Jumlah tiket minimal 1." }),
-    paymentMethod: z.enum(["qris", "va", "card", "bank"]),
+    paymentMethod: z.enum(["qris", "va", "card"]),
     cardNumber: z.string().optional(),
     cardExpiry: z.string().optional(),
     cardCvv: z.string().optional(),
