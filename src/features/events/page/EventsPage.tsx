@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
+import { useDebounce } from "@/hooks/useDebounce";
 
 import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { getEvents } from "@/features/events/service/eventService";
@@ -49,6 +50,7 @@ const EventsPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 300);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("Semua");
   const [activeVenue, setActiveVenue] = useState("Semua");
 
@@ -75,7 +77,7 @@ const EventsPage = () => {
     const label = categoryLabel(e.type);
     const matchCategory = activeCategory === "Semua" || label === activeCategory;
     const matchVenue = activeVenue === "Semua" || e.venue === activeVenue;
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     const matchQuery =
       !q ||
       e.title.toLowerCase().includes(q) ||

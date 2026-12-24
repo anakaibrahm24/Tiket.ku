@@ -7,6 +7,7 @@ import { EventModal } from "@/features/admin/components/EventModal";
 import { ToastNotification } from "@/features/admin/components/ToastNotification";
 import { adminEventService } from "@/features/admin/service/eventService";
 import { mapAdminError } from "@/features/admin/service/errorMapper";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useSession } from "@/hooks/useSession";
 import type { EventRecord } from "@/features/events/types/event.types";
 import type { AdminEventInput } from "@/features/admin/schemas/adminSchemas";
@@ -30,6 +31,7 @@ const AdminDashboardPage = () => {
   // Filters
   const [eventTypeFilter, setEventTypeFilter] = useState<EventTypeFilter>("all");
   const [eventSearch, setEventSearch] = useState("");
+  const debouncedEventSearch = useDebounce(eventSearch, 300);
 
   // Modals
   const [eventModal, setEventModal] = useState<{
@@ -76,12 +78,12 @@ const AdminDashboardPage = () => {
   const filteredEvents = useMemo(() =>
     events.filter((ev) => {
       const matchType = eventTypeFilter === "all" || ev.type === eventTypeFilter;
-      const q = eventSearch.trim().toLowerCase();
+      const q = debouncedEventSearch.trim().toLowerCase();
       const matchQuery =
         !q || ev.title.toLowerCase().includes(q) || ev.venue.toLowerCase().includes(q);
       return matchType && matchQuery;
     }),
-    [events, eventTypeFilter, eventSearch]
+    [events, eventTypeFilter, debouncedEventSearch]
   );
 
   // Event handlers

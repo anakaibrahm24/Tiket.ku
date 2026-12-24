@@ -9,6 +9,7 @@ import OrderHistoryCard from "@/features/orders/components/OrderHistoryCard";
 import OrderHistorySkeleton from "@/features/orders/components/OrderHistorySkeleton";
 import type { OrderHistoryItem, OrderHistoryStatusFilter } from "@/features/orders/types/orderHistory.types";
 import type { OrderRecord } from "@/features/orders/types/order.types";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useSession } from "@/hooks/useSession";
 
 const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | null> = {
@@ -24,6 +25,7 @@ const OrderHistoryPage = () => {
   const [activeFilter, setActiveFilter] = useState<OrderHistoryStatusFilter>("semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<OrderHistoryItem | null>(null);
+  const debouncedQuery = useDebounce(searchQuery, 300);
 
   if (isSessionLoading || (isLoggedIn && isHistoryLoading)) {
     return (
@@ -82,7 +84,7 @@ const OrderHistoryPage = () => {
   const menungguCount = items.filter((item) => item.order.status === "pending").length;
   const dibatalkanCount = items.filter((item) => item.order.status === "cancelled").length;
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredItems = items.filter((item) => {
     const status = filterToStatus[activeFilter];
     if (status && item.order.status !== status) return false;

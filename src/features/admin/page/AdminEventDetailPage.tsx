@@ -10,6 +10,7 @@ import { KpiCard } from "@/features/admin/components/KpiCard";
 import { adminEventService } from "@/features/admin/service/eventService";
 import { adminCategoryService } from "@/features/admin/service/categoryService";
 import { mapAdminError } from "@/features/admin/service/errorMapper";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useSession } from "@/hooks/useSession";
 import type { EventWithCategories, EventCategoryRecord } from "@/features/events/types/event.types";
 import type { AdminEventInput, AdminCategoryInput } from "@/features/admin/schemas/adminSchemas";
@@ -86,6 +87,7 @@ const AdminEventDetailPage = () => {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   // Computed values
   const totalCategories = event?.categories.length ?? 0;
@@ -101,12 +103,12 @@ const AdminEventDetailPage = () => {
   // Filtered categories
   const filteredCategories = useMemo(() => {
     if (!event) return [];
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.trim().toLowerCase();
     if (!q) return event.categories;
     return event.categories.filter(
       (c) => c.name.toLowerCase().includes(q) || c.gate.toLowerCase().includes(q)
     );
-  }, [event, searchQuery]);
+  }, [event, debouncedSearchQuery]);
 
   // Handlers
   const handleEventSubmit = async (data: AdminEventInput) => {
@@ -340,6 +342,7 @@ const AdminEventDetailPage = () => {
               <input
                 type="search"
                 placeholder="Cari kategori atau gate..."
+                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full border-0 bg-transparent px-2 py-1 font-body text-body-md text-admin-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
               />
