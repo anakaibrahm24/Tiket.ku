@@ -6,6 +6,7 @@ import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
 
+import { EventDetailSkeleton } from "@/features/events/components/EventDetailSkeleton";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -111,17 +112,12 @@ const EventDetailPage = () => {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
         <Navbar />
-        <section className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16">
-          <div className="h-8 w-48 animate-pulse rounded bg-light-surface-container" />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              <div className="aspect-[16/9] animate-pulse rounded-xl bg-light-surface-container" />
-              <div className="h-40 animate-pulse rounded-xl bg-light-surface-container" />
-            </div>
-            <div className="lg:col-span-5">
-              <div className="h-64 animate-pulse rounded-xl bg-light-surface-container" />
-            </div>
-          </div>
+        <section
+          role="status"
+          className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16"
+        >
+          <span className="sr-only">Memuat detail acara...</span>
+          <EventDetailSkeleton />
         </section>
       </main>
     );
