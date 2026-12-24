@@ -1,6 +1,8 @@
 import { requireUserId } from "@/features/auth/service/authService";
 import type { BuyerInput, OrderItemInput } from "@/features/events/types/event.types";
 import type { OrderItemRecord, OrderRecord } from "@/features/orders/types/order.types";
+import { allowedPaymentMethods } from "@/features/orders/types/payment.types";
+import type { PaymentMethod } from "@/features/orders/types/payment.types";
 import { supabase } from "@/lib/supabase";
 
 interface CreateOrderInput {
@@ -11,7 +13,7 @@ interface CreateOrderInput {
 
 interface CompletePaymentInput {
   orderId: string;
-  method: "qris" | "va" | "card" | "bank";
+  method: PaymentMethod;
 }
 
 interface CreateOrderResult {
@@ -68,8 +70,6 @@ export const createOrder = async ({
   if (!result) throw new Error("Pesanan gagal dibuat.");
   return { orderId: result.order_id, totalAmount: result.total_amount };
 };
-
-const allowedPaymentMethods = ["qris", "va", "card", "bank"] as const;
 
 export const completePayment = async ({
   orderId,

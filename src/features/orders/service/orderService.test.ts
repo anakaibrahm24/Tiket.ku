@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
 vi.mock("@/lib/supabase", () => ({
   supabase: {
     rpc: vi.fn().mockResolvedValue({ data: "ticket-123", error: null }),
   },
 }));
-
 import { supabase } from "@/lib/supabase";
 import { completePayment } from "./orderService";
-
 const mockedRpc = vi.mocked(supabase.rpc);
 
 describe("completePayment", () => {
@@ -39,6 +36,7 @@ describe("completePayment", () => {
   });
 
   it("rejects invalid payment method", async () => {
+    // "cash" is not in allowedPaymentMethods, should throw
     await expect(
       completePayment({ orderId: "order-1", method: "cash" as never }),
     ).rejects.toThrow("Metode pembayaran tidak valid.");

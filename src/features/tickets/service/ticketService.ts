@@ -5,6 +5,7 @@ interface TicketRow {
   id: string;
   order_id: string;
   qr_code: string;
+  qr_token: string;
   issued_at: string;
 }
 
@@ -12,6 +13,7 @@ const mapTicket = (row: TicketRow): OrderTicket => ({
   id: row.id,
   orderId: row.order_id,
   qrCode: row.qr_code,
+  qrToken: row.qr_token,
   issuedAt: row.issued_at,
 });
 

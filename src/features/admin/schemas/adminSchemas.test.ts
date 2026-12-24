@@ -6,8 +6,10 @@ describe("adminCategorySchema", () => {
   it("accepts valid input", () => {
     const valid = {
       name: "VIP",
+      gate: "Gate 1",
       price: 50000,
       quota: 100,
+      remaining: 100,
     };
     expect(adminCategorySchema.safeParse(valid).success).toBeTruthy();
   });
