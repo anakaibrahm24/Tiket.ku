@@ -1,4 +1,4 @@
--- Seed QA — 6 event (3 football, 3 concert) + 18 kategori tiket.
+-- Seed QA — 10 event (5 football, 5 concert) + 30 kategori tiket.
 -- Jalankan setelah supabase/migrations/0001_init.sql di Supabase SQL Editor.
 -- Aman dijalankan ulang: bentrok pada primary key diabaikan.
 
@@ -25,8 +25,20 @@ values
    'Malam konser Eras Tour di GBK.'),
   ('11111111-1111-4111-8111-111111111116', 'concert', 'Konser Nusantara',
    'Gala Rock Indonesia', '2027-01-16', '20:00', 'WIB', 'Stadion Gelora Bung Karno',
-   'Festival musik rock Nusantara.')
-on conflict (id) do nothing;
+   'Festival musik rock Nusantara.'),
+  ('11111111-1111-4111-8111-111111111117', 'football', 'Indonesia vs Thailand',
+   'Kualifikasi Piala Asia U-23', '2027-02-06', '19:00', 'WIB', 'Stadion Gelora Bung Karno',
+   'Laga Kualifikasi Piala Asia U-23 di GBK.'),
+  ('11111111-1111-4111-8111-111111111118', 'concert', 'Ed Sheeran — Jakarta',
+   'Ed Sheeran Tour', '2027-02-14', '19:00', 'WIB', 'Stadion Gelora Bung Karno',
+   'Kedatangan Ed Sheeran di Indonesia.'),
+  ('11111111-1111-4111-8111-111111111119', 'football', 'Final Liga 1: Persija vs Persib',
+   'Final Liga 1 2027', '2027-03-01', '19:00', 'WIB', 'Stadion Gelora Bung Karno',
+   'Final Liga 1 musim 2027.'),
+  ('11111111-1111-4111-8111-111111111120', 'concert', 'K-Pop Night Jakarta',
+   'Super Concert', '2027-03-15', '20:00', 'WIB', 'Stadion Gelora Bung Karno',
+   'Konser K-Pop super di GBK.')
+ on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------
 -- Ticket categories — 3 per event, sold = 0
@@ -51,12 +63,24 @@ values
   ('22222222-2222-4222-8222-000000000015', '11111111-1111-4111-8111-111111111115', 'Reguler', 100000, 500, 0),
   ('22222222-2222-4222-8222-000000000016', '11111111-1111-4111-8111-111111111116', 'VIP Barat', 250000, 100, 0),
   ('22222222-2222-4222-8222-000000000017', '11111111-1111-4111-8111-111111111116', 'VIP Timur', 200000, 200, 0),
-  ('22222222-2222-4222-8222-000000000018', '11111111-1111-4111-8111-111111111116', 'Reguler', 100000, 500, 0)
-on conflict (id) do nothing;
+  ('22222222-2222-4222-8222-000000000018', '11111111-1111-4111-8111-111111111116', 'Reguler', 100000, 500, 0),
+  ('22222222-2222-4222-8222-000000000019', '11111111-1111-4111-8111-111111111117', 'VIP Barat', 250000, 100, 0),
+  ('22222222-2222-4222-8222-000000000020', '11111111-1111-4111-8111-111111111117', 'VIP Timur', 200000, 200, 0),
+  ('22222222-2222-4222-8222-000000000021', '11111111-1111-4111-8111-111111111117', 'Reguler', 100000, 500, 0),
+  ('22222222-2222-4222-8222-000000000022', '11111111-1111-4111-8111-111111111118', 'VIP Barat', 250000, 100, 0),
+  ('22222222-2222-4222-8222-000000000023', '11111111-1111-4111-8111-111111111118', 'VIP Timur', 200000, 200, 0),
+  ('22222222-2222-4222-8222-000000000024', '11111111-1111-4111-8111-111111111118', 'Reguler', 100000, 500, 0),
+  ('22222222-2222-4222-8222-000000000025', '11111111-1111-4111-8111-111111111119', 'VIP Barat', 250000, 100, 0),
+  ('22222222-2222-4222-8222-000000000026', '11111111-1111-4111-8111-111111111119', 'VIP Timur', 200000, 200, 0),
+  ('22222222-2222-4222-8222-000000000027', '11111111-1111-4111-8111-111111111119', 'Reguler', 100000, 500, 0),
+  ('22222222-2222-4222-8222-000000000028', '11111111-1111-4111-8111-111111111120', 'VIP Barat', 250000, 100, 0),
+  ('22222222-2222-4222-8222-000000000029', '11111111-1111-4111-8111-111111111120', 'VIP Timur', 200000, 200, 0),
+  ('22222222-2222-4222-8222-000000000030', '11111111-1111-4111-8111-111111111120', 'Reguler', 100000, 500, 0)
+ on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------
 -- Verifikasi (dijalankan manual di SQL Editor setelah seed diapply)
--- Expected: 2 baris; events = 3 per tipe; total_quota = 2400 per tipe.
+-- Expected: 2 baris; events = 5 per tipe; total_quota = 4000 per tipe.
 -- ----------------------------------------------------------------------------
 --
 -- select e.type, count(distinct e.id) as events, sum(c.quota) as total_quota
