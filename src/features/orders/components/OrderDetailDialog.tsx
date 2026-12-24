@@ -20,7 +20,7 @@ const statusMeta: Record<OrderRecord["status"], { label: string; variant: "pendi
 
 const paymentLabels: Record<Exclude<OrderRecord["paymentMethod"], null>, string> = {
   qris: "QRIS",
-  va: "Transfer Virtual Account",
+  va: "Transfer Bank (VA)",
   card: "Kartu Debit / Kredit",
   bank: "Transfer Bank",
 };

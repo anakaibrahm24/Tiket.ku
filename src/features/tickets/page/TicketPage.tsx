@@ -25,7 +25,7 @@ const formatRupiah = (amount: number) =>
 
 const paymentLabels: Record<Exclude<OrderRecord["paymentMethod"], null>, string> = {
   qris: "QRIS",
-  va: "Transfer Virtual Account",
+  va: "Transfer Bank (VA)",
   card: "Kartu Debit / Kredit",
   bank: "Transfer Bank",
 };
