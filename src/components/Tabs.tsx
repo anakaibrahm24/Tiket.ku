@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utiils";
+import { cn } from "@/lib/utils";
 
 interface TabItem {
   id: string;
@@ -15,7 +15,14 @@ interface TabsProps {
 
 export const Tabs = ({ items, activeId, onChange, className = "" }: TabsProps) => {
   return (
-    <div className={cn("flex flex-wrap items-center gap-6 border-b border-line-soft pt-2", className)}>
+    <div
+      role="tablist"
+      aria-orientation="horizontal"
+      className={cn(
+        "flex flex-wrap items-center gap-6 border-b border-light-outline-variant pt-2",
+        className
+      )}
+    >
       {items.map((item) => {
         const active = item.id === activeId;
         return (
@@ -23,13 +30,16 @@ export const Tabs = ({ items, activeId, onChange, className = "" }: TabsProps) =
             key={item.id}
             type="button"
             role="tab"
+            id={`tab-${item.id}`}
             aria-selected={active}
+            aria-controls={`panel-${item.id}`}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(item.id)}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-2 border-b-2 pb-3.5 transition-colors duration-150 ease-out",
+              "inline-flex cursor-pointer items-center gap-2 border-b-2 pb-3.5 transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
               active
-                ? "border-brand-blue text-ink-900"
-                : "border-transparent text-ink-500 hover:text-ink-900"
+                ? "border-brand-blue text-light-on-surface"
+                : "border-transparent text-light-outline hover:text-light-on-surface"
             )}
           >
             {item.icon ? (

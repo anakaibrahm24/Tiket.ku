@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiket.ku — E-Tiket QR GBK</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="f9a96d7e5f2cf3e1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -19,6 +19,11 @@ globalThis.tailwind.config = {
         'success': '#16A34A',
         'warning': '#F59E0B',
         'danger': '#DC2626',
+        'admin-brand': '#DC2626',
+        'admin-brand-tint': '#FEF2F2',
+        'admin-surface': '#F3F4F6',
+        'admin-on-surface': '#111827',
+        'admin-outline': '#E5E7EB',
         'light-primary': '#146DFC',
         'light-on-primary': '#FFFFFF',
         'light-primary-container': '#006FFF',
@@ -134,7 +139,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex flex-col bg-light-surface">
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-6 lg:px-16 py-10 flex flex-col gap-8">
       <!-- Contextual Back Link & Completed Step Breadcrumb -->
@@ -355,6 +360,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('whatsapp-feedback').classList.remove('hidden');
     }
   </script>
-
 
 </body></html>

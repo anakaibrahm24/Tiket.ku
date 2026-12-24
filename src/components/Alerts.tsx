@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utiils";
+import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { useEffect, useState } from "react";
 
@@ -16,10 +16,10 @@ const variantStyles: Record<
   { text: string; border: string; bg: string; bar: string }
 > = {
   info: {
-    text: "text-primary",
-    border: "border-primary",
-    bg: "bg-primary/10",
-    bar: "bg-primary",
+    text: "text-brand-blue",
+    border: "border-brand-blue",
+    bg: "bg-brand-tint",
+    bar: "bg-brand-blue",
   },
   danger: {
     text: "text-danger",
@@ -40,10 +40,10 @@ const variantStyles: Record<
     bar: "bg-warning",
   },
   dark: {
-    text: "text-ink-900",
-    border: "border-line-soft",
-    bg: "bg-surface-subtle",
-    bar: "bg-ink-500",
+    text: "text-light-on-surface",
+    border: "border-light-outline-variant",
+    bg: "bg-light-surface-container-high",
+    bar: "bg-light-outline",
   },
 };
 
@@ -98,6 +98,7 @@ const Alerts: React.FC<AlertProps> = ({
             <button
               onClick={() => setIsVisible(false)} // langsung exit anim
               className="ml-3 text-lg font-bold leading-none cursor-pointer"
+              aria-label="Tutup notifikasi"
             >
               ×
             </button>

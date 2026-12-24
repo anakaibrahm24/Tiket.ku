@@ -1,0 +1,198 @@
+﻿# Review package: 550bb79..6bd62d0
+
+## Commits
+6bd62d0 feat(orders): add order history read services
+
+## Files changed
+ src/features/events/service/eventService.ts     | 13 ++++++++
+ src/features/orders/service/orderService.ts     | 44 +++++++++++++++++--------
+ src/features/orders/types/orderHistory.types.ts | 10 ++++++
+ src/features/tickets/service/ticketService.ts   | 28 ++++++++++++----
+ 4 files changed, 74 insertions(+), 21 deletions(-)
+
+## Diff
+diff --git a/src/features/events/service/eventService.ts b/src/features/events/service/eventService.ts
+index e61ceb4..7d3265b 100644
+--- a/src/features/events/service/eventService.ts
++++ b/src/features/events/service/eventService.ts
+@@ -59,16 +59,29 @@ const buildQuery = (type?: EventType) => {
+   if (type) query = query.eq("type", type);
+   return query;
+ };
+ 
+ export const getEvents = async (type?: EventType): Promise<EventRecord[]> => {
+   const { data, error } = await buildQuery(type);
+   if (error) throw error;
+   return (data as EventRow[]).map(mapEvent);
+ };
+ 
++export const getEventsByIds = async (eventIds: string[]): Promise<EventRecord[]> => {
++  if (eventIds.length === 0) return [];
++
++  const { data, error } = await supabase
++    .from("events")
++    .select("*, ticket_categories(*)")
++    .in("id", eventIds);
++
++  if (error) throw error;
++
++  return (data as EventRow[]).map(mapEvent);
++};
++
+ export const getEventById = async (eventId: string): Promise<EventRecord | null> => {
+   const { data, error } = await buildQuery().eq("id", eventId).single();
+   if (error?.code === "PGRST116") return null;
+   if (error) throw error;
+   return mapEvent(data as EventRow);
+ };
+diff --git a/src/features/orders/service/orderService.ts b/src/features/orders/service/orderService.ts
+index 471dd49..7d772c4 100644
+--- a/src/features/orders/service/orderService.ts
++++ b/src/features/orders/service/orderService.ts
+@@ -26,20 +26,34 @@ interface OrderRow {
+   buyer_email: string;
+   identity_number: string;
+   gender: OrderRecord["gender"];
+   items: OrderItemRecord[];
+   total_amount: number;
+   status: OrderRecord["status"];
+   payment_method: OrderRecord["paymentMethod"];
+   created_at: string;
+ }
+ 
++const mapOrder = (row: OrderRow): OrderRecord => ({
++  id: row.id,
++  eventId: row.event_id,
++  buyerName: row.buyer_name,
++  buyerEmail: row.buyer_email,
++  identityNumber: row.identity_number,
++  gender: row.gender,
++  items: row.items,
++  totalAmount: row.total_amount,
++  status: row.status,
++  paymentMethod: row.payment_method,
++  createdAt: row.created_at,
++});
++
+ export const createOrder = async ({
+   eventId,
+   items,
+   buyer,
+ }: CreateOrderInput): Promise<{ orderId: string; totalAmount: number }> => {
+   await requireUserId();
+ 
+   const { data, error } = await supabase.rpc("create_order", {
+     p_event_id: eventId,
+     p_items: items.map(({ categoryId, qty }) => ({ categoryId, qty })),
+@@ -73,25 +87,27 @@ export const getOrderById = async (orderId: string): Promise<OrderRecord | null>
+     .from("orders")
+     .select(
+       "id, event_id, buyer_name, buyer_email, identity_number, gender, items, total_amount, status, payment_method, created_at",
+     )
+     .eq("id", orderId)
+     .single();
+ 
+   if (error?.code === "PGRST116") return null;
+   if (error) throw error;
+ 
+-  const row = data as OrderRow;
+-  return {
+-    id: row.id,
+-    eventId: row.event_id,
+-    buyerName: row.buyer_name,
+-    buyerEmail: row.buyer_email,
+-    identityNumber: row.identity_number,
+-    gender: row.gender,
+-    items: row.items,
+-    totalAmount: row.total_amount,
+-    status: row.status,
+-    paymentMethod: row.payment_method,
+-    createdAt: row.created_at,
+-  };
++  return mapOrder(data as OrderRow);
++};
++
++export const getOrders = async (): Promise<OrderRecord[]> => {
++  await requireUserId();
++
++  const { data, error } = await supabase
++    .from("orders")
++    .select(
++      "id, event_id, buyer_name, buyer_email, identity_number, gender, items, total_amount, status, payment_method, created_at",
++    )
++    .order("created_at", { ascending: false });
++
++  if (error) throw error;
++
++  return (data as OrderRow[]).map(mapOrder);
+ };
+diff --git a/src/features/orders/types/orderHistory.types.ts b/src/features/orders/types/orderHistory.types.ts
+new file mode 100644
+index 0000000..e6e9520
+--- /dev/null
++++ b/src/features/orders/types/orderHistory.types.ts
+@@ -0,0 +1,10 @@
++import type { EventRecord } from "@/features/events/types/event.types";
++import type { OrderRecord } from "@/features/orders/types/order.types";
++
++export type OrderHistoryStatusFilter = "semua" | "menunggu" | "selesai" | "dibatalkan";
++
++export interface OrderHistoryItem {
++  order: OrderRecord;
++  event: EventRecord | null;
++  hasTicket: boolean;
++}
+diff --git a/src/features/tickets/service/ticketService.ts b/src/features/tickets/service/ticketService.ts
+index d98331f..b537f16 100644
+--- a/src/features/tickets/service/ticketService.ts
++++ b/src/features/tickets/service/ticketService.ts
+@@ -1,28 +1,42 @@
+ import type { OrderTicket } from "@/features/events/types/event.types";
+ import { supabase } from "@/lib/supabase";
+ 
+ interface TicketRow {
+   id: string;
+   order_id: string;
+   qr_code: string;
+   issued_at: string;
+ }
+ 
++const mapTicket = (row: TicketRow): OrderTicket => ({
++  id: row.id,
++  orderId: row.order_id,
++  qrCode: row.qr_code,
++  issuedAt: row.issued_at,
++});
++
+ export const getTicketByOrderId = async (orderId: string): Promise<OrderTicket | null> => {
+   const { data, error } = await supabase
+     .from("tickets")
+     .select("id, order_id, qr_code, issued_at")
+     .eq("order_id", orderId)
+     .single();
+ 
+   if (error?.code === "PGRST116") return null;
+   if (error) throw error;
+ 
+-  const row = data as TicketRow;
+-  return {
+-    id: row.id,
+-    orderId: row.order_id,
+-    qrCode: row.qr_code,
+-    issuedAt: row.issued_at,
+-  };
++  return mapTicket(data as TicketRow);
++};
++
++export const getTicketsByOrderIds = async (orderIds: string[]): Promise<OrderTicket[]> => {
++  if (orderIds.length === 0) return [];
++
++  const { data, error } = await supabase
++    .from("tickets")
++    .select("id, order_id, qr_code, issued_at")
++    .in("order_id", orderIds);
++
++  if (error) throw error;
++
++  return (data as TicketRow[]).map(mapTicket);
+ };

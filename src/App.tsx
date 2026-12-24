@@ -1,6 +1,7 @@
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 
 import RequireAuth from "@/components/RequireAuth";
+import RequireAdmin from "@/features/admin/components/RequireAdmin";
 import HomePage from "./features/home/page/Home";
 import EventsPage from "./features/events/page/EventsPage";
 import EventDetailPage from "./features/events/page/EventDetailPage";
@@ -10,6 +11,8 @@ import AuthCallbackPage from "./features/auth/page/AuthCallbackPage";
 import CheckoutPage from "./features/checkout/page/CheckoutPage";
 import TicketPage from "./features/tickets/page/TicketPage";
 import OrderHistoryPage from "./features/orders/page/OrderHistoryPage";
+import AdminDashboardPage from "./features/admin/page/AdminDashboardPage";
+import AdminEventDetailPage from "./features/admin/page/AdminEventDetailPage";
 
 function App() {
   return (
@@ -46,6 +49,27 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route
+          path="/admin"
+          element={
+            <RequireAdmin>
+              <RequireAuth>
+                <AdminDashboardPage />
+              </RequireAuth>
+            </RequireAdmin>
+          }
+        />
+        <Route path="/admin/events" element={<Navigate to="/admin" replace />} />
+        <Route
+          path="/admin/events/:eventId"
+          element={
+            <RequireAdmin>
+              <RequireAuth>
+                <AdminEventDetailPage />
+              </RequireAuth>
+            </RequireAdmin>
+          }
+        />
       </Routes>
     </Router>
   );

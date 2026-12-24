@@ -24,6 +24,18 @@
 - Route `/matchs` dipertahankan dulu. Rename ke `/events` bukan scope plan ini.
 - Tidak ada pengiriman notifikasi email, gateway nyata, verifikasi QR, seat-level, atau admin UI.
 
+## Status
+
+Diperbarui 2026-12-12. Kode Task 1–6 ada dan cocok dengan rencana: `.env.example`, guard env
+di `src/lib/supabase.ts`, `supabase/migrations/0001_init.sql` (4 tabel, RLS, grant,
+`create_order`, `complete_payment`), `supabase/seed.sql` (6 event, 18 kategori),
+`requireUserId`, `useSession` dengan `session`/`user`, service layer events/orders/tickets,
+serta adapter `matchService`.
+
+Langkah yang belum dicentang butuh eksekusi live: apply migration/seed, assertion SQL,
+konfigurasi Supabase Dashboard, dan QA browser — seluruhnya owner-side, belum dijalankan agen.
+Penyimpangan kecil: redirect auth default `/events` karena route `/matchs` sudah dialihkan.
+
 ## Global Constraints
 
 - Node.js v20+, npm, lockfile `package-lock.json` — jangan perkenalkan pnpm/yarn (`AGENTS.md`).
@@ -98,7 +110,7 @@ git switch -c feat/supabase-schema-auth
 
 Expected: branch baru aktif, tidak ada perubahan commit.
 
-- [ ] **Step 2: Tulis `.env.example`**
+- [x] **Step 2: Tulis `.env.example`**
 
 Isi persis dua baris:
 
@@ -109,11 +121,11 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 
 Tidak boleh ada `SUPABASE_SERVICE_ROLE_KEY`.
 
-- [ ] **Step 3: Validasi env di `src/lib/supabase.ts`**
+- [x] **Step 3: Validasi env di `src/lib/supabase.ts`**
 
 Ubah agar membaca `import.meta.env.VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`, lalu `throw new Error("Supabase URL dan publishable key wajib diisi. Salin .env.example ke .env.local.")` jika salah satu kosong. Pertahankan `createClient(...)` dengan publishable key.
 
-- [ ] **Step 4: Dokumentasikan setup di `README.md`**
+- [x] **Step 4: Dokumentasikan setup di `README.md`**
 
 Tambah bagian singkat: salin `.env.example` → `.env.local`, isi dari Supabase Dashboard → Project Settings → API, jalankan `npm run dev`, dan jangan commit `.env.local`.
 
@@ -138,7 +150,7 @@ Expected: PASS.
 - Produces: policy RLS: `events`/`ticket_categories` select public; `orders` select owner; `tickets` select lewat order owner.
 - Consumes: `auth.users(id)` dari Supabase Auth.
 
-- [ ] **Step 1: Tulis DDL di `supabase/migrations/0001_init.sql`**
+- [x] **Step 1: Tulis DDL di `supabase/migrations/0001_init.sql`**
 
 Buat keempat tabel persis dengan kolom berikut:
 
@@ -149,7 +161,7 @@ Buat keempat tabel persis dengan kolom berikut:
 
 Tambah index: `ticket_categories(event_id)`, `orders(user_id, created_at desc)`.
 
-- [ ] **Step 2: Aktifkan RLS dan tulis policy**
+- [x] **Step 2: Aktifkan RLS dan tulis policy**
 
 Jalankan `alter table ... enable row level security` untuk keempat tabel. Tulis policy:
 
@@ -160,7 +172,7 @@ Jalankan `alter table ... enable row level security` untuk keempat tabel. Tulis 
 
 Tidak boleh ada policy `insert`/`update`/`delete` untuk `anon` maupun `authenticated` pada keempat tabel.
 
-- [ ] **Step 3: Atur grant**
+- [x] **Step 3: Atur grant**
 
 `grant select on events, ticket_categories to anon, authenticated;` dan `grant select on orders, tickets to authenticated;`. `revoke all on orders, tickets from anon, authenticated;` sebelum grant select.
 
@@ -207,11 +219,11 @@ Expected: `0`. Ulangi untuk `public.tickets`. Kembalikan `select count(*)` denga
 - Produces: `public.complete_payment(p_order_id uuid, p_payment_method text) returns uuid`, `security definer`, `set search_path = public`, `grant execute to authenticated`.
 - Consumes: tabel dari Task 2.
 
-- [ ] **Step 1: Implementasi `create_order`**
+- [x] **Step 1: Implementasi `create_order`**
 
 Tulis fungsi dengan logika: tolak jika `auth.uid() is null`; pastikan `p_items` array tidak kosong; untuk tiap elemen `{ "categoryId": uuid, "qty": integer }`, tolak `qty <= 0`, tolak duplikat `categoryId`, ambil baris `ticket_categories` dengan `for update` yang `event_id = p_event_id` (error jika tidak ada), tolak jika `qty > quota - sold`; hitung `total_amount` dari `price` DB, bukan dari input; bangun snapshot `items` berisi `categoryId`, `categoryName`, `qty`, `price`; insert `orders` dengan `user_id = auth.uid()` dan status `pending`; return `order_id`, `total_amount`.
 
-- [ ] **Step 2: Implementasi `complete_payment`**
+- [x] **Step 2: Implementasi `complete_payment`**
 
 Tulis fungsi dengan logika: `select ... for update` order yang `id = p_order_id` dan `user_id = auth.uid()` (error jika tidak ada); tolak jika `status <> 'pending'`; untuk tiap item di `orders.items`, jalankan `update ticket_categories set sold = sold + qty where id = categoryId and sold + qty <= quota` dan `raise exception 'Kuota tiket tidak mencukupi.'` jika `not found`; buat `v_ticket_id := gen_random_uuid()`, insert `tickets(order_id, qr_code)` dengan `qr_code = p_order_id::text || '|' || v_ticket_id::text`; update order `status = 'paid'`, `payment_method = p_payment_method`; return `v_ticket_id`.
 
@@ -246,7 +258,7 @@ Panggil `create_order` dengan dua item `categoryId` sama. Expected: error, tidak
 - Produces: 6 baris `events` dan 18 baris `ticket_categories` dengan UUID deterministik untuk QA.
 - Consumes: tabel dari Task 2.
 
-- [ ] **Step 1: Tulis seed**
+- [x] **Step 1: Tulis seed**
 
 Buat 3 event `football` dan 3 event `concert` dengan UUID tetap `11111111-1111-4111-8111-111111111111` sampai `...116`, tanggal di masa depan, `venue = 'Stadion Gelora Bung Karno'`. Untuk tiap event, buat kategori `VIP Barat` (price 250000, quota 100), `VIP Timur` (price 200000, quota 200), `Reguler` (price 100000, quota 500), semua `sold = 0`. UUID kategori deterministik `22222222-2222-4222-8222-...` dengan akhir unik.
 
@@ -285,19 +297,19 @@ Expected: 2 baris, `events = 3` per tipe, `total_quota = 2400` per tipe.
 
 Di Supabase Dashboard → Authentication → Providers → Email, matikan "Confirm email". Tambah catatan di `README.md` bahwa pengaturan ini untuk MVP dan harus dinyalakan sebelum produksi. Ayakan URL `http://localhost:5173/auth/callback` tetap terdaftar di URL Configuration.
 
-- [ ] **Step 2: Tambah `requireUserId`**
+- [x] **Step 2: Tambah `requireUserId`**
 
 Di `authService.ts`, ekspor `export const requireUserId = async (): Promise<string> => { ... }`. Panggil `supabase.auth.getUser()`, throw pesan di atas jika `error` atau `!data.user`, else return `data.user.id`.
 
-- [ ] **Step 3: Perluas mapping error**
+- [x] **Step 3: Perluas mapping error**
 
 Tambah mapping `mapAuthError` untuk: `"Weak password"` → `"Kata sandi terlalu lemah."`, `"Email not confirmed"` → `"Email belum diverifikasi. Cek inbox Anda."` (sudah ada, pastikan tetap), dan fallback network gagal → `"Koneksi ke server gagal. Coba lagi."`. Pertahankan mapping `"Invalid login credentials"` → `"Email atau password salah."` dan `"User already registered"` → `"Email ini sudah terdaftar."`.
 
-- [ ] **Step 4: Ekspos session/user di `useSession`**
+- [x] **Step 4: Ekspos session/user di `useSession`**
 
 Ubah state menjadi `{ session: Session | null, isLoading: boolean }` dan return `isLoggedIn = !!session`, `user = session?.user ?? null`. Pertahankan `onAuthStateChange` subscription dan cleanup yang sudah ada.
 
-- [ ] **Step 5: Redirect balik setelah login/signup**
+- [x] **Step 5: Redirect balik setelah login/signup**
 
 Di ketiga halaman auth, ambil `location.state?.from` (bertipe `string | undefined`), default `/matchs`, dan pakai sebagai target `navigate` setelah sukses. `AuthCallbackPage` memakai target yang sama.
 
@@ -363,23 +375,23 @@ getTicketByOrderId(orderId: string): Promise<OrderTicket | null>
 getMatches(): Promise<MatchPayload[]>
 ```
 
-- [ ] **Step 1: Tulis tipe di `event.types.ts`**
+- [x] **Step 1: Tulis tipe di `event.types.ts`**
 
 Definisikan persis interface di atas. `remaining = quota - sold` hanya ada di tipe TS, bukan kolom DB.
 
-- [ ] **Step 2: Implementasi `eventService.ts`**
+- [x] **Step 2: Implementasi `eventService.ts`**
 
 `getEvents(type?)` query `events` dengan nested `ticket_categories(*)`, filter `event_date >= hari ini` dan opsional `type`, order by `event_date, event_time`, lalu map `event_date → eventDate`, `event_time → eventTime`, `time_zone → timeZone`, `image_url → imageUrl`, `created_at → createdAt`, `event_id → eventId`, dan hitung `remaining`. `getEventById(eventId)` memakai query yang sama + `.eq("id", eventId).single()`, return `null` jika `error.code === "PGRST116"`, throw error lain.
 
-- [ ] **Step 3: Implementasi `orderService.ts`**
+- [x] **Step 3: Implementasi `orderService.ts`**
 
 `createOrder` memanggil `requireUserId()` lalu `supabase.rpc("create_order", { p_event_id, p_items: items.map(({categoryId, qty}) => ({categoryId, qty})), p_buyer_name, p_buyer_email, p_identity_number, p_gender })`. `completePayment` memanggil `supabase.rpc("complete_payment", { p_order_id, p_payment_method: method })`. Keduanya melempar `error` mentah agar pemanggil bisa menampilkan pesan. `getTicketByOrderId` di `ticketService.ts` query `tickets` dengan `.eq("order_id", orderId).single()`, map camelCase, return `null` untuk `PGRST116`.
 
-- [ ] **Step 4: Perbaiki file tipe yang hilang**
+- [x] **Step 4: Perbaiki file tipe yang hilang**
 
 `matchesPayload.ts`: `MatchPayload` berisi `id`, `matchId`, `team_home`, `team_away` (keduanya `TeamPayload`), `match_time`, `time_zone`, `match_date`, `stadium`, `tickets: Record<string, { price: number; quota: number }>`. `matchesPayload.types.ts`: `TeamPayload { name: string; logo: string }`. `matchesProps.ts`: `MatchCardProps { onClick?: () => void }`.
 
-- [ ] **Step 5: Perbaiki `Card.tsx`, hook, dan adapter**
+- [x] **Step 5: Perbaiki `Card.tsx`, hook, dan adapter**
 
 Hapus `type MatchCardProps = ...` lokal di `Card.tsx` karena sudah diimpor dari `matchesProps`. Di `useMatchData.ts`, perbaiki import menjadi `MatchPayload` dari `../types/matchesPayload` dan tambah state `loading`/`error` dengan `try/catch/finally`. Di `matchService.ts`, ganti `getMatches()` menjadi adapter: panggil `getEvents()`, petakan tiap `EventRecord` ke `MatchPayload` dengan `matchId = event.id`, `team_home = { name: event.title, logo: event.imageUrl ?? "" }`, `team_away = { name: event.subtitle || event.title, logo: event.imageUrl ?? "" }`, `match_time = event.eventTime`, `time_zone = event.timeZone`, `match_date = event.eventDate`, `stadium = event.venue`, `tickets` dari `categories` (key `name`, value `{ price, quota }`). Hapus `console.log` yang ada.
 

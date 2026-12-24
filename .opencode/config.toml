@@ -1,0 +1,8 @@
+[mcp.servers.chrome-devtools]
+command = "npx"
+args = ["chrome-devtools-mcp@latest"]
+
+[mcp.servers.stitch]
+command = "npx"
+args = ["-y", "stitch-mcp"]
+env = { GOOGLE_CLOUD_PROJECT = "tiket-ku-515615" }

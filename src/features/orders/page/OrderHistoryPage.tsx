@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import Button from "@/components/Button";
-import LoadingState from "@/components/LoadingState";
 import Navbar from "@/components/Navbar";
 import { useOrderHistory } from "@/features/orders/hooks/useOrderHistory";
 import OrderDetailDialog from "@/features/orders/components/OrderDetailDialog";
 import OrderHistoryCard from "@/features/orders/components/OrderHistoryCard";
+import OrderHistorySkeleton from "@/features/orders/components/OrderHistorySkeleton";
 import type { OrderHistoryItem, OrderHistoryStatusFilter } from "@/features/orders/types/orderHistory.types";
 import type { OrderRecord } from "@/features/orders/types/order.types";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useSession } from "@/hooks/useSession";
 
 const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | null> = {
@@ -19,17 +20,21 @@ const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | n
 };
 
 const OrderHistoryPage = () => {
-  const { session, isLoggedIn, displayName, isLoading: isSessionLoading } = useSession();
+  const { isLoggedIn, displayName, isLoading: isSessionLoading } = useSession();
   const { items, isLoading: isHistoryLoading, error } = useOrderHistory(isLoggedIn);
   const [activeFilter, setActiveFilter] = useState<OrderHistoryStatusFilter>("semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<OrderHistoryItem | null>(null);
+  const debouncedQuery = useDebounce(searchQuery, 300);
 
   if (isSessionLoading || (isLoggedIn && isHistoryLoading)) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
         <Navbar />
-        <LoadingState overlay message="Memuat riwayat pesanan..." />
+        <div role="status">
+          <span className="sr-only">Memuat riwayat pesanan...</span>
+          <OrderHistorySkeleton />
+        </div>
       </main>
     );
   }
@@ -59,7 +64,7 @@ const OrderHistoryPage = () => {
   if (error) {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
-        <Navbar user userName={displayName} userEmail={session?.user.email} />
+        <Navbar />
         <section className="mx-auto max-w-3xl px-6 py-16">
           <div className="flex flex-col items-start gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
             <p className="font-body text-body-md text-danger">{error}</p>
@@ -79,7 +84,7 @@ const OrderHistoryPage = () => {
   const menungguCount = items.filter((item) => item.order.status === "pending").length;
   const dibatalkanCount = items.filter((item) => item.order.status === "cancelled").length;
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const filteredItems = items.filter((item) => {
     const status = filterToStatus[activeFilter];
     if (status && item.order.status !== status) return false;
@@ -106,7 +111,7 @@ const OrderHistoryPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
-      <Navbar user userName={displayName} userEmail={session?.user.email} />
+      <Navbar />
 
       <section className="border-b border-dark-outline-variant bg-light-inverse-surface">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12 lg:px-16">

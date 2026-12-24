@@ -5,7 +5,9 @@ import { useNavigate } from "react-router-dom";
 import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
-import { useSession } from "@/hooks/useSession";
+import { useDebounce } from "@/hooks/useDebounce";
+
+import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { getEvents } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -42,12 +44,13 @@ const statusFor = (event: EventRecord): string => {
 
 const EventsPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useSession();
+
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 300);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("Semua");
   const [activeVenue, setActiveVenue] = useState("Semua");
 
@@ -74,7 +77,7 @@ const EventsPage = () => {
     const label = categoryLabel(e.type);
     const matchCategory = activeCategory === "Semua" || label === activeCategory;
     const matchVenue = activeVenue === "Semua" || e.venue === activeVenue;
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     const matchQuery =
       !q ||
       e.title.toLowerCase().includes(q) ||
@@ -95,7 +98,7 @@ const EventsPage = () => {
 
   return (
     <main className="min-h-screen bg-light-surface text-light-on-surface">
-      <Navbar user={isLoggedIn} />
+      <Navbar />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-dark-outline-variant bg-light-inverse-surface">
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 lg:px-16">
@@ -214,12 +217,13 @@ const EventsPage = () => {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            role="status"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <span className="sr-only">Memuat acara...</span>
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-72 animate-pulse rounded-xl border border-light-outline-variant bg-light-surface-container"
-              />
+              <EventCardSkeleton key={i} />
             ))}
           </div>
         ) : error ? (

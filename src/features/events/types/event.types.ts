@@ -4,6 +4,7 @@ export interface EventCategoryRecord {
   id: string;
   eventId: string;
   name: string;
+  gate: string;
   price: number;
   quota: number;
   sold: number;
@@ -22,6 +23,10 @@ export interface EventRecord {
   description: string;
   imageUrl: string | null;
   createdAt: string;
+  categories: EventCategoryRecord[];
+}
+
+export interface EventWithCategories extends EventRecord {
   categories: EventCategoryRecord[];
 }
 

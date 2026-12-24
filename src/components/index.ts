@@ -11,6 +11,7 @@ export * from "./Navbar.tsx";
 export * from "./QrPassCard.tsx";
 export * from "./RadioSelector.tsx";
 export * from "./Searchbar.tsx";
+export * from "./Skeleton.tsx";
 export * from "./Stepper.tsx";
 export * from "./SummaryCard.tsx";
 export * from "./Tabs.tsx";

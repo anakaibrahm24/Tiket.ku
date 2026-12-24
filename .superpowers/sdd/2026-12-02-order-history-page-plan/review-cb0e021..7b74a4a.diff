@@ -1,0 +1,545 @@
+﻿# Review package: cb0e021..7b74a4a
+
+## Commits
+7b74a4a feat(orders): add order history page and route
+
+## Files changed
+ src/App.tsx                                        |   2 +
+ src/components/Navbar.tsx                          |   5 +-
+ .../orders/components/OrderDetailDialog.tsx        | 122 ++++++++++++
+ .../orders/components/OrderHistoryCard.tsx         | 107 ++++++++++
+ src/features/orders/page/OrderHistoryPage.tsx      | 216 +++++++++++++++++++++
+ 5 files changed, 451 insertions(+), 1 deletion(-)
+
+## Diff
+diff --git a/src/App.tsx b/src/App.tsx
+index 14acea1..d5e9f02 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,30 +1,32 @@
+ import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
+ 
+ import HomePage from "./features/home/page/Home";
+ import EventsPage from "./features/events/page/EventsPage";
+ import EventDetailPage from "./features/events/page/EventDetailPage";
+ import LoginPage from "./features/auth/page/LoginPage";
+ import SignupPage from "./features/auth/page/SignupPage";
+ import AuthCallbackPage from "./features/auth/page/AuthCallbackPage";
+ import CheckoutPage from "./features/checkout/page/CheckoutPage";
+ import TicketPage from "./features/tickets/page/TicketPage";
++import OrderHistoryPage from "./features/orders/page/OrderHistoryPage";
+ 
+ function App() {
+   return (
+     <Router>
+       <Routes>
+         <Route path="/" element={<HomePage />} />
+         <Route path="/events" element={<EventsPage />} />
+         <Route path="/events/:eventId" element={<EventDetailPage />} />
+         <Route path="/events/:eventId/checkout" element={<CheckoutPage />} />
+         <Route path="/orders/:orderId/ticket" element={<TicketPage />} />
++        <Route path="/orders" element={<OrderHistoryPage />} />
+         <Route path="/matchs" element={<Navigate to="/events" replace />} />
+         <Route path="/login" element={<LoginPage />} />
+         <Route path="/signup" element={<SignupPage />} />
+         <Route path="/auth/callback" element={<AuthCallbackPage />} />
+       </Routes>
+     </Router>
+   );
+ }
+ 
+ export default App;
+\ No newline at end of file
+diff --git a/src/components/Navbar.tsx b/src/components/Navbar.tsx
+index 9080739..a872931 100644
+--- a/src/components/Navbar.tsx
++++ b/src/components/Navbar.tsx
+@@ -149,21 +149,24 @@ export const Navbar = ({
+                     <p className="font-title text-title-md text-light-on-surface">
+                       {userName}
+                     </p>
+                     <p className="font-body text-body-md text-light-outline">
+                       {userEmail}
+                     </p>
+                   </div>
+                   <button
+                     type="button"
+                     role="menuitem"
+-                    onClick={() => setIsProfileOpen(false)}
++                    onClick={() => {
++                      setIsProfileOpen(false);
++                      navigate("/orders");
++                    }}
+                     className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors hover:bg-light-surface">
+                     <span
+                       className="material-symbols-outlined text-title-md text-light-outline"
+                       aria-hidden="true">
+                       receipt_long
+                     </span>
+                     <span>Riwayat Pemesanan</span>
+                   </button>
+                   <button
+                     type="button"
+diff --git a/src/features/orders/components/OrderDetailDialog.tsx b/src/features/orders/components/OrderDetailDialog.tsx
+new file mode 100644
+index 0000000..068f6a8
+--- /dev/null
++++ b/src/features/orders/components/OrderDetailDialog.tsx
+@@ -0,0 +1,122 @@
++import { useEffect, useRef } from "react";
++
++import type { OrderHistoryItem } from "@/features/orders/types/orderHistory.types";
++import type { OrderRecord } from "@/features/orders/types/order.types";
++
++interface OrderDetailDialogProps {
++  item: OrderHistoryItem | null;
++  onClose: () => void;
++}
++
++const formatRupiah = (amount: number): string =>
++  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
++
++const statusMeta: Record<OrderRecord["status"], { label: string; className: string }> = {
++  pending: { label: "Menunggu Bayar", className: "bg-brand-tint text-brand-deep" },
++  paid: { label: "Selesai", className: "border border-success text-success" },
++  cancelled: { label: "Dibatalkan", className: "border border-danger text-danger" },
++};
++
++const paymentLabels: Record<NonNullable<OrderRecord["paymentMethod"]>, string> = {
++  card: "Kartu",
++  bank: "Transfer Bank",
++};
++
++export const OrderDetailDialog = ({ item, onClose }: OrderDetailDialogProps) => {
++  const dialogRef = useRef<HTMLDialogElement>(null);
++
++  useEffect(() => {
++    const dialog = dialogRef.current;
++    if (!dialog) return;
++
++    if (item && !dialog.open) {
++      dialog.showModal();
++    } else if (!item && dialog.open) {
++      dialog.close();
++    }
++  }, [item]);
++
++  const status = item ? statusMeta[item.order.status] : null;
++  const paymentLabel = item?.order.paymentMethod ? paymentLabels[item.order.paymentMethod] : "Belum dipilih";
++
++  return (
++    <dialog
++      ref={dialogRef}
++      onClose={onClose}
++      aria-labelledby="order-detail-title"
++      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface backdrop:bg-light-inverse-surface/60"
++    >
++      {item ? (
++        <div className="flex max-h-[85vh] flex-col gap-5 overflow-y-auto p-6">
++          <div className="flex items-start justify-between gap-4">
++            <div className="flex min-w-0 flex-col gap-1">
++              <span className="font-label text-label-md text-brand-deep">Rincian Pesanan</span>
++              <h2 id="order-detail-title" className="font-headline text-headline-md text-balance">
++                {item.event?.title ?? "Acara tidak tersedia"}
++              </h2>
++            </div>
++            <button
++              type="button"
++              onClick={onClose}
++              aria-label="Tutup rincian pesanan"
++              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface transition-colors hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
++            >
++              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
++                close
++              </span>
++            </button>
++          </div>
++
++          {item.event ? (
++            <div className="flex flex-col gap-1 border-b border-light-outline-variant pb-4">
++              <p className="font-label text-label-md tabular-nums text-brand-deep">
++                {item.event.eventDate} ┬╖ {item.event.eventTime} {item.event.timeZone}
++              </p>
++              <p className="font-body text-body-md text-light-on-surface-variant">{item.event.venue}</p>
++            </div>
++          ) : null}
++
++          <dl className="flex flex-col gap-3">
++            <div className="flex items-center justify-between gap-4">
++              <dt className="font-body text-body-md text-light-on-surface-variant">Status</dt>
++              <dd>
++                <span
++                  className={`inline-flex items-center rounded-full px-3 py-1 font-label text-label-md ${status?.className ?? ""}`}
++                >
++                  {status?.label ?? "-"}
++                </span>
++              </dd>
++            </div>
++            <div className="flex items-start justify-between gap-4">
++              <dt className="font-body text-body-md text-light-on-surface-variant">Kategori Tiket</dt>
++              <dd className="text-right font-body text-body-md text-light-on-surface">
++                {item.order.items.map((entry) => `${entry.qty}├ù ${entry.categoryName}`).join(", ")}
++              </dd>
++            </div>
++            <div className="flex items-center justify-between gap-4">
++              <dt className="font-body text-body-md text-light-on-surface-variant">Metode Pembayaran</dt>
++              <dd className="font-body text-body-md text-light-on-surface">{paymentLabel}</dd>
++            </div>
++          </dl>
++
++          <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-4">
++            <div className="flex items-center justify-between gap-4">
++              <span className="font-body text-body-md text-light-on-surface-variant">Subtotal</span>
++              <span className="font-mono text-mono-sm tabular-nums text-light-on-surface">
++                {formatRupiah(item.order.totalAmount)}
++              </span>
++            </div>
++            <div className="flex items-center justify-between gap-4">
++              <span className="font-title text-title-md text-light-on-surface">Total</span>
++              <span className="font-mono text-mono-md tabular-nums text-brand-deep">
++                {formatRupiah(item.order.totalAmount)}
++              </span>
++            </div>
++          </div>
++        </div>
++      ) : null}
++    </dialog>
++  );
++};
++
++export default OrderDetailDialog;
+diff --git a/src/features/orders/components/OrderHistoryCard.tsx b/src/features/orders/components/OrderHistoryCard.tsx
+new file mode 100644
+index 0000000..4ef3dcc
+--- /dev/null
++++ b/src/features/orders/components/OrderHistoryCard.tsx
+@@ -0,0 +1,107 @@
++import { Link } from "react-router-dom";
++
++import Button from "@/components/Button";
++import type { OrderHistoryItem } from "@/features/orders/types/orderHistory.types";
++import type { OrderRecord } from "@/features/orders/types/order.types";
++
++interface OrderHistoryCardProps {
++  item: OrderHistoryItem;
++  onDetail: (item: OrderHistoryItem) => void;
++}
++
++const formatRupiah = (amount: number): string =>
++  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
++
++const formatCreatedAt = (value: string): string =>
++  `${new Intl.DateTimeFormat("id-ID", {
++    dateStyle: "medium",
++    timeStyle: "short",
++    timeZone: "Asia/Jakarta",
++  }).format(new Date(value))} WIB`;
++
++const statusMeta: Record<OrderRecord["status"], { label: string; className: string }> = {
++  pending: { label: "Menunggu Bayar", className: "bg-brand-tint text-brand-deep" },
++  paid: { label: "Selesai", className: "border border-success text-success" },
++  cancelled: { label: "Dibatalkan", className: "border border-danger text-danger" },
++};
++
++const primaryLinkClass =
++  "inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue";
++
++export const OrderHistoryCard = ({ item, onDetail }: OrderHistoryCardProps) => {
++  const { order, event } = item;
++  const status = statusMeta[order.status];
++  const categorySummary = order.items.map((entry) => `${entry.qty}├ù ${entry.categoryName}`).join(", ");
++
++  return (
++    <article className="flex flex-col gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 sm:flex-row">
++      {event?.imageUrl ? (
++        <img
++          src={event.imageUrl}
++          alt={event.title}
++          width={160}
++          height={96}
++          className="h-24 w-full shrink-0 rounded-lg border border-light-outline-variant object-cover sm:w-40"
++        />
++      ) : null}
++
++      <div className="flex min-w-0 flex-1 flex-col gap-3">
++        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
++          <div className="flex min-w-0 flex-col gap-1">
++            <span className="break-all font-mono text-mono-sm tabular-nums text-light-on-surface">{order.id}</span>
++            <span className="font-body text-body-md text-light-outline">{formatCreatedAt(order.createdAt)}</span>
++          </div>
++          <span
++            className={`inline-flex w-fit shrink-0 items-center rounded-full px-3 py-1 font-label text-label-md ${status.className}`}
++          >
++            {status.label}
++          </span>
++        </div>
++
++        <div className="flex flex-col gap-1">
++          <h3 className="font-title text-title-md text-balance text-light-on-surface">
++            {event?.title ?? "Acara tidak tersedia"}
++          </h3>
++          {event ? (
++            <>
++              <p className="font-label text-label-md tabular-nums text-brand-deep">
++                {event.eventDate} ┬╖ {event.eventTime} {event.timeZone}
++              </p>
++              <p className="flex items-center gap-1.5 font-body text-body-md text-light-on-surface-variant">
++                <span className="material-symbols-outlined shrink-0 text-body-lg text-light-outline" aria-hidden="true">
++                  location_on
++                </span>
++                <span>{event.venue}</span>
++              </p>
++            </>
++          ) : null}
++        </div>
++
++        <p className="font-body text-body-md text-light-on-surface-variant">{categorySummary}</p>
++
++        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-light-outline-variant pt-3">
++          <div className="flex flex-col">
++            <span className="font-label text-label-md text-light-outline">Total</span>
++            <span className="font-mono text-mono-md tabular-nums text-brand-deep">{formatRupiah(order.totalAmount)}</span>
++          </div>
++
++          <div className="flex flex-wrap items-center gap-2">
++            <Button type="button" label="Detail" variant="secondary" size="sm" onClick={() => onDetail(item)} />
++            {order.status === "paid" && item.hasTicket ? (
++              <Link to={`/orders/${order.id}/ticket`} className={primaryLinkClass}>
++                Lihat E-Tiket
++              </Link>
++            ) : null}
++            {order.status === "cancelled" ? (
++              <Link to="/events" className={primaryLinkClass}>
++                Cari Acara Lain
++              </Link>
++            ) : null}
++          </div>
++        </div>
++      </div>
++    </article>
++  );
++};
++
++export default OrderHistoryCard;
+diff --git a/src/features/orders/page/OrderHistoryPage.tsx b/src/features/orders/page/OrderHistoryPage.tsx
+new file mode 100644
+index 0000000..530c156
+--- /dev/null
++++ b/src/features/orders/page/OrderHistoryPage.tsx
+@@ -0,0 +1,216 @@
++import { useState } from "react";
++import { Link } from "react-router-dom";
++
++import Button from "@/components/Button";
++import LoadingState from "@/components/LoadingState";
++import Navbar from "@/components/Navbar";
++import { useOrderHistory } from "@/features/orders/hooks/useOrderHistory";
++import OrderDetailDialog from "@/features/orders/components/OrderDetailDialog";
++import OrderHistoryCard from "@/features/orders/components/OrderHistoryCard";
++import type { OrderHistoryItem, OrderHistoryStatusFilter } from "@/features/orders/types/orderHistory.types";
++import type { OrderRecord } from "@/features/orders/types/order.types";
++import { useSession } from "@/hooks/useSession";
++
++const filterToStatus: Record<OrderHistoryStatusFilter, OrderRecord["status"] | null> = {
++  semua: null,
++  menunggu: "pending",
++  selesai: "paid",
++  dibatalkan: "cancelled",
++};
++
++const OrderHistoryPage = () => {
++  const { session, isLoggedIn, isLoading: isSessionLoading } = useSession();
++  const { items, isLoading: isHistoryLoading, error } = useOrderHistory(isLoggedIn);
++  const [activeFilter, setActiveFilter] = useState<OrderHistoryStatusFilter>("semua");
++  const [searchQuery, setSearchQuery] = useState("");
++  const [selectedItem, setSelectedItem] = useState<OrderHistoryItem | null>(null);
++
++  const rawName = session?.user.user_metadata?.full_name;
++  const displayName =
++    typeof rawName === "string" && rawName.trim() ? rawName : (session?.user.email ?? "Pengguna");
++
++  if (isSessionLoading || (isLoggedIn && isHistoryLoading)) {
++    return <LoadingState message="Memuat riwayat pesanan..." />;
++  }
++
++  if (!isLoggedIn) {
++    return (
++      <main className="min-h-screen bg-light-surface text-light-on-surface">
++        <Navbar />
++        <section className="mx-auto max-w-3xl px-6 py-16">
++          <div className="flex flex-col items-start gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
++            <h1 className="font-headline text-headline-md text-light-on-surface">Riwayat Pemesanan & Tiket</h1>
++            <p className="font-body text-body-md text-light-on-surface-variant">
++              Silakan masuk untuk melihat riwayat pesanan.
++            </p>
++            <Link
++              to="/login"
++              className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-150 ease-out hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
++            >
++              Masuk ke Akun
++            </Link>
++          </div>
++        </section>
++      </main>
++    );
++  }
++
++  if (error) {
++    return (
++      <main className="min-h-screen bg-light-surface text-light-on-surface">
++        <Navbar user userName={displayName} userEmail={session?.user.email} />
++        <section className="mx-auto max-w-3xl px-6 py-16">
++          <div className="flex flex-col items-start gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-8">
++            <p className="font-body text-body-md text-danger">{error}</p>
++            <Link
++              to="/events"
++              className="font-label text-label-lg text-brand-deep transition-colors hover:text-brand-blue"
++            >
++              Kembali ke Katalog
++            </Link>
++          </div>
++        </section>
++      </main>
++    );
++  }
++
++  const selesaiCount = items.filter((item) => item.order.status === "paid").length;
++  const menungguCount = items.filter((item) => item.order.status === "pending").length;
++  const dibatalkanCount = items.filter((item) => item.order.status === "cancelled").length;
++
++  const normalizedQuery = searchQuery.trim().toLowerCase();
++  const filteredItems = items.filter((item) => {
++    const status = filterToStatus[activeFilter];
++    if (status && item.order.status !== status) return false;
++    if (!normalizedQuery) return true;
++
++    const haystack = [
++      item.order.id,
++      item.event?.title ?? "",
++      item.event?.venue ?? "",
++      ...item.order.items.map((entry) => entry.categoryName),
++    ]
++      .join(" ")
++      .toLowerCase();
++
++    return haystack.includes(normalizedQuery);
++  });
++
++  const statusFilters: { id: OrderHistoryStatusFilter; label: string }[] = [
++    { id: "semua", label: `Semua (${items.length})` },
++    { id: "menunggu", label: "Menunggu" },
++    { id: "selesai", label: "Selesai" },
++    { id: "dibatalkan", label: "Dibatalkan" },
++  ];
++
++  return (
++    <main className="min-h-screen bg-light-surface text-light-on-surface">
++      <Navbar user userName={displayName} userEmail={session?.user.email} />
++
++      <section className="border-b border-dark-outline-variant bg-light-inverse-surface">
++        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12 lg:px-16">
++          <div className="flex flex-col gap-2">
++            <p className="break-words font-label text-label-md text-brand-sky">Halo, {displayName}</p>
++            <h1 className="font-display text-display-lg-mobile text-balance text-light-inverse-on-surface lg:text-display-lg">
++              Riwayat Pemesanan & Tiket
++            </h1>
++          </div>
++
++          <div className="grid max-w-2xl grid-cols-3 gap-2 sm:gap-4">
++            <div className="flex flex-col gap-1 rounded-xl border border-dark-outline-variant bg-dark-surface p-3 sm:p-4">
++              <span className="font-mono text-headline-md tabular-nums text-light-inverse-on-surface">
++                {selesaiCount}
++              </span>
++              <span className="font-label text-label-md text-brand-sky">Selesai</span>
++            </div>
++            <div className="flex flex-col gap-1 rounded-xl border border-dark-outline-variant bg-dark-surface p-3 sm:p-4">
++              <span className="font-mono text-headline-md tabular-nums text-light-inverse-on-surface">
++                {menungguCount}
++              </span>
++              <span className="font-label text-label-md text-brand-sky">Menunggu</span>
++            </div>
++            <div className="flex flex-col gap-1 rounded-xl border border-dark-outline-variant bg-dark-surface p-3 sm:p-4">
++              <span className="font-mono text-headline-md tabular-nums text-light-inverse-on-surface">
++                {dibatalkanCount}
++              </span>
++              <span className="font-label text-label-md text-brand-sky">Dibatalkan</span>
++            </div>
++          </div>
++        </div>
++      </section>
++
++      <section className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 lg:px-16">
++        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
++          <div role="tablist" aria-label="Filter status pesanan" className="flex flex-wrap items-center gap-x-6">
++            {statusFilters.map((filter) => {
++              const active = activeFilter === filter.id;
++              return (
++                <button
++                  key={filter.id}
++                  type="button"
++                  role="tab"
++                  aria-selected={active}
++                  tabIndex={active ? 0 : -1}
++                  onClick={() => setActiveFilter(filter.id)}
++                  className={`inline-flex items-center gap-2 border-b-2 pb-3.5 transition-colors duration-150 ease-out cursor-pointer ${
++                    active
++                      ? "border-brand-blue text-light-on-surface"
++                      : "border-transparent text-light-outline hover:text-light-on-surface"
++                  }`}
++                >
++                  <span className="font-label text-label-lg">{filter.label}</span>
++                </button>
++              );
++            })}
++          </div>
++
++          <div className="flex w-full items-center gap-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1.5 focus-within:border-brand-blue lg:w-80">
++            <span className="material-symbols-outlined pl-2 text-title-lg text-light-outline" aria-hidden="true">
++              search
++            </span>
++            <input
++              type="search"
++              aria-label="Cari riwayat pesanan"
++              placeholder="Cari kode pesanan, acara, venueΓÇª"
++              value={searchQuery}
++              onChange={(event) => setSearchQuery(event.target.value)}
++              className="w-full min-w-0 border-0 bg-transparent px-2 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0"
++            />
++          </div>
++        </div>
++
++        {filteredItems.length === 0 ? (
++          <div className="flex flex-col items-center gap-3 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-12 text-center">
++            <span className="material-symbols-outlined text-headline-lg text-light-outline" aria-hidden="true">
++              receipt_long
++            </span>
++            <h2 className="font-title text-title-lg text-light-on-surface">Tidak ada pesanan ditemukan.</h2>
++            <p className="max-w-md font-body text-body-md text-light-on-surface-variant">
++              Coba ubah filter status atau kata kunci pencarian Anda.
++            </p>
++            <Button
++              type="button"
++              label="Reset Filter"
++              variant="secondary"
++              size="sm"
++              onClick={() => {
++                setActiveFilter("semua");
++                setSearchQuery("");
++              }}
++            />
++          </div>
++        ) : (
++          <div className="flex flex-col gap-4">
++            {filteredItems.map((item) => (
++              <OrderHistoryCard key={item.order.id} item={item} onDetail={setSelectedItem} />
++            ))}
++          </div>
++        )}
++      </section>
++
++      <OrderDetailDialog item={selectedItem} onClose={() => setSelectedItem(null)} />
++    </main>
++  );
++};
++
++export default OrderHistoryPage;

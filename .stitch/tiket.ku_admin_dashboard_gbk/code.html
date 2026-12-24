@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiket.ku — Admin Dashboard GBK</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="f9a96d7e5f2cf3e1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -139,27 +139,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-admin-surface text-admin-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex flex-col">
 
     <!-- Sticky Admin Navbar -->
-    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-admin-outline px-6 lg:px-10 h-20 flex items-center justify-between gap-6">
       <div class="flex items-center gap-6">
         <a href="../landing-gbk/LandingGBK.html" class="inline-flex items-center gap-2.5 shrink-0">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-blue text-light-on-primary">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-blue text-light-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
           </span>
           <span class="font-display text-title-lg text-admin-on-surface">Tiket.ku</span>
           <span class="bg-admin-brand text-light-on-primary px-2.5 py-0.5 rounded-full font-label text-label-md" data-design-text-token="label-md">Admin</span>
         </a>
-
-        <nav aria-label="Navigasi admin" class="hidden md:flex items-center gap-6">
-          <a href="../katalog-tiket/KatalogTiket.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-brand-deep transition-colors duration-state-change">
-            <span data-design-text-token="label-lg">Beranda Katalog</span>
-          </a>
-          <span id="nav-active-label" class="font-label text-label-lg text-brand-deep border-b-2 border-brand-blue py-1" data-design-text-token="label-lg">
-            Kelola Acara
-          </span>
-        </nav>
       </div>
 
       <div class="flex items-center gap-3 shrink-0">
@@ -174,35 +165,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Main Shell: Sidebar + Content -->
-    <div class="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-      <!-- Sidebar Navigation -->
-      <aside class="lg:col-span-3 bg-light-surface-container-lowest border border-admin-outline rounded-xl p-4 flex flex-col gap-6 shadow-sm">
-        <div class="flex flex-col gap-1 px-2 pt-1">
-          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Menu Manajemen</span>
-        </div>
-
-        <nav aria-label="Menu sidebar admin" class="flex flex-col gap-2">
-          <button type="button" id="nav-btn-events" onclick="switchAdminTab(&#39;events&#39;)" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg bg-brand-tint text-brand-deep transition-colors duration-state-change cursor-pointer text-left">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span>
-            <span data-design-text-token="label-lg">Acara</span>
-          </button>
-
-          <button type="button" id="nav-btn-categories" onclick="switchAdminTab(&#39;categories&#39;)" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 font-label text-label-lg text-light-on-surface-variant hover:bg-admin-surface hover:text-admin-on-surface transition-colors duration-state-change cursor-pointer text-left">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
-            <span data-design-text-token="label-lg">Kategori Tribun</span>
-          </button>
-        </nav>
-
-        <div class="border-t border-admin-outline pt-4 px-2 flex flex-col gap-1">
-          <span class="font-label text-label-md text-admin-on-surface" data-design-text-token="label-md">Kawasan Gelora Bung Karno</span>
-          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Akses terlindungi · Role Admin</span>
-        </div>
-      </aside>
+    <!-- Main Shell -->
+    <div class="flex-1 max-w-[1280px] w-full mx-auto px-6 lg:px-10 py-8 flex flex-col gap-6">
 
       <!-- Main Content Area -->
-      <main class="lg:col-span-9 flex flex-col gap-6">
+      <main class="flex flex-col gap-6">
 
         <!-- KPI Summary Strip -->
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -321,56 +288,58 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
-  <!-- Create/Edit Event Modal -->
-  <dialog id="event-modal" class="rounded-xl p-0 border border-admin-outline shadow-xl max-w-lg w-full backdrop:bg-light-inverse-surface/60 bg-light-surface-container-lowest text-admin-on-surface">
-    <form id="event-form" onsubmit="saveEvent(event)" class="flex flex-col">
-      <header class="flex items-center justify-between px-6 py-4 border-b border-admin-outline">
-        <div class="flex flex-col">
+  <!-- Create/Edit Event Slide-Over Drawer -->
+  <div id="event-drawer" class="fixed inset-0 z-40 hidden justify-end bg-light-inverse-surface/50" onclick="if (event.target === this) closeEventDrawer()">
+    <aside aria-labelledby="event-modal-title" class="w-full max-w-lg bg-light-surface-container-lowest h-full shadow-2xl border-l border-admin-outline flex flex-col justify-between">
+      <header class="flex items-center justify-between px-6 py-5 border-b border-admin-outline">
+        <div class="flex flex-col gap-0.5">
           <h3 id="event-modal-title" class="font-title text-title-lg text-admin-on-surface">Tambah Acara Baru</h3>
           <p class="font-body text-body-md text-light-on-surface-variant">Isi formulir di bawah ini untuk menyimpan data acara GBK.</p>
         </div>
-        <button type="button" onclick="document.getElementById(&#39;event-modal&#39;).close()" aria-label="Tutup" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface cursor-pointer">
+        <button type="button" onclick="closeEventDrawer()" aria-label="Tutup drawer" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-admin-outline hover:bg-admin-surface text-admin-on-surface cursor-pointer">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
         </button>
       </header>
 
-      <div class="p-6 flex flex-col gap-4">
-        <input type="hidden" id="ev-id">
-        <div class="flex flex-col gap-1.5">
-          <label for="ev-title" class="font-label text-label-md text-admin-on-surface">Nama Acara</label>
-          <input id="ev-title" type="text" required placeholder="Misal: Indonesia vs Bahrain" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
+      <form id="event-form" onsubmit="saveEvent(event)" class="flex-1 flex flex-col justify-between overflow-hidden">
+        <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
+          <input type="hidden" id="ev-id">
           <div class="flex flex-col gap-1.5">
-            <label for="ev-type" class="font-label text-label-md text-admin-on-surface">Tipe Acara</label>
-            <select id="ev-type" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
-              <option value="football">Sepak Bola</option>
-              <option value="concert">Konser</option>
-            </select>
+            <label for="ev-title" class="font-label text-label-md text-admin-on-surface">Nama Acara</label>
+            <input id="ev-title" type="text" required placeholder="Misal: Indonesia vs Bahrain" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
           </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="ev-type" class="font-label text-label-md text-admin-on-surface">Tipe Acara</label>
+              <select id="ev-type" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+                <option value="football">Sepak Bola</option>
+                <option value="concert">Konser</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="ev-date" class="font-label text-label-md text-admin-on-surface">Tanggal</label>
+              <input id="ev-date" type="text" required placeholder="14 Des 2026" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+            </div>
+          </div>
+
           <div class="flex flex-col gap-1.5">
-            <label for="ev-date" class="font-label text-label-md text-admin-on-surface">Tanggal</label>
-            <input id="ev-date" type="text" required placeholder="14 Des 2026" class="rounded-lg border border-admin-outline bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
+            <label for="ev-venue" class="font-label text-label-md text-admin-on-surface">Venue</label>
+            <input id="ev-venue" type="text" value="Stadion Utama Gelora Bung Karno" class="rounded-lg border border-admin-outline bg-admin-surface px-3.5 py-2.5 text-body-md text-light-on-surface-variant">
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5">
-          <label for="ev-venue" class="font-label text-label-md text-admin-on-surface">Venue</label>
-          <input id="ev-venue" type="text" value="Stadion Utama Gelora Bung Karno" class="rounded-lg border border-admin-outline bg-admin-surface px-3.5 py-2.5 text-body-md text-light-on-surface-variant">
-        </div>
-      </div>
-
-      <footer class="flex items-center justify-end gap-3 px-6 py-4 border-t border-admin-outline bg-admin-surface">
-        <button type="button" onclick="document.getElementById(&#39;event-modal&#39;).close()" class="px-4 py-2 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">
-          Batal
-        </button>
-        <button type="submit" class="px-5 py-2 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg cursor-pointer">
-          Simpan Acara
-        </button>
-      </footer>
-    </form>
-  </dialog>
+        <footer class="flex items-center justify-end gap-3 px-6 py-4 border-t border-admin-outline bg-admin-surface">
+          <button type="button" onclick="closeEventDrawer()" class="px-4 py-2.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-lg text-admin-on-surface cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-brand-blue hover:bg-brand-deep text-light-on-primary font-label text-label-lg cursor-pointer">
+            Simpan Acara
+          </button>
+        </footer>
+      </form>
+    </aside>
+  </div>
 
   <!-- Create/Edit Category Modal -->
   <dialog id="category-modal" class="rounded-xl p-0 border border-admin-outline shadow-xl max-w-lg w-full backdrop:bg-light-inverse-surface/60 bg-light-surface-container-lowest text-admin-on-surface">
@@ -533,8 +502,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('kpi-events-count').textContent = eventsData.length + ' Acara';
 
       tbody.innerHTML = filtered.map((ev) => `
-        <tr class="hover:bg-admin-surface transition-colors duration-state-change">
-          <td class="p-4 font-label text-label-lg text-admin-on-surface">${ev.title}</td>
+        <tr onclick="window.location.href='../admin-detail-acara/AdminDetailAcara.html'" class="hover:bg-admin-surface transition-colors duration-state-change cursor-pointer group">
+          <td class="p-4 font-label text-label-lg text-admin-on-surface group-hover:text-brand-deep transition-colors">${ev.title}</td>
           <td class="p-4">
             <span class="px-2.5 py-1 rounded-full font-label text-label-md ${ev.type === 'football' ? 'bg-brand-tint text-brand-deep' : 'bg-admin-surface text-admin-on-surface border border-admin-outline'}">
               ${ev.type === 'football' ? 'Sepak Bola' : 'Konser'}
@@ -544,8 +513,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <td class="p-4 text-light-on-surface-variant">${ev.venue}</td>
           <td class="p-4 text-right">
             <div class="inline-flex items-center gap-2">
-              <button type="button" onclick="openEventModal(${ev.id})" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
-              <button type="button" onclick="confirmDelete('event', ${ev.id}, '${ev.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
+              <button type="button" onclick="event.stopPropagation(); openEventModal(${ev.id})" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-surface font-label text-label-md text-admin-on-surface cursor-pointer">Edit</button>
+              <button type="button" onclick="event.stopPropagation(); confirmDelete('event', ${ev.id}, '${ev.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-admin-outline bg-light-surface-container-lowest hover:bg-admin-brand hover:text-light-on-primary font-label text-label-md text-admin-brand cursor-pointer transition-colors">Hapus</button>
             </div>
           </td>
         </tr>
@@ -576,7 +545,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function openEventModal(id) {
-      const modal = document.getElementById('event-modal');
+      const drawer = document.getElementById('event-drawer');
       if (id) {
         const ev = eventsData.find((e) => e.id === id);
         if (!ev) return;
@@ -592,7 +561,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('event-form').reset();
         document.getElementById('ev-venue').value = 'Stadion Utama Gelora Bung Karno';
       }
-      modal.showModal();
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeEventDrawer() {
+      const drawer = document.getElementById('event-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
     }
 
     function saveEvent(e) {
@@ -611,7 +587,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         eventsData.unshift({ id: Date.now(), title, type, date, venue });
         showToast('Acara baru berhasil ditambahkan');
       }
-      document.getElementById('event-modal').close();
+      closeEventDrawer();
       renderEventsTable();
     }
 
@@ -679,6 +655,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     renderEventsTable();
     renderCategoriesTable();
   </script>
-
 
 </body></html>

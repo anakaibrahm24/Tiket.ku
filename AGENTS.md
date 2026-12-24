@@ -71,11 +71,19 @@ supabase/
   - `@/home/*` → `src/features/home/*`
   - Gunakan alias pada import, bukan path relatif `../../../`.
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` + komponen shadcn/ui. Ikuti token di `DESIGN.md`.
-- **Skill shadcn:** tersedia di `.agents/skills/shadcn` untuk manajemen komponen (add, search, fix, styling). Gunakan saat bekerja dengan shadcn/ui.
+- **Skill chrome-devtools:** tersedia di `.agents/skills/chrome-devtools` untuk browser automation, debugging, dan performance analysis via Chrome DevTools MCP. Gunakan untuk: baca console log realtime (`list_console_messages`), evaluasi JS di halaman (`evaluate_script`), snapshot accessibility tree (`take_snapshot`), analisis network request, profiling LCP/CLS. MCP server dikonfigurasi di `.opencode/config.toml` (command: `npx chrome-devtools-mcp@latest`).
+- **Skill supabase:** tersedia di `.agents/skills/supabase` untuk semua tugas Supabase: schema, migrasi, RLS, Auth, Edge Functions, Realtime, Storage, debugging error, log. Project ini pakai Supabase sebagai backend. MCP server perlu dikonfigurasi terpisah (lihat skill supabase §MCP Server).
+- **Skill code-review:** tersedia di `.agents/skills/code-review` untuk review dua-aksis (Standards + Spec) sejak commit/branch/tag tertentu. Jalankan sebelum PR/merge.
+- **Skill understand:** tersedia di `.agents/skills/understand` untuk analisis codebase → knowledge graph interaktif. Gunakan `understand-dashboard` untuk visualisasi web.
+- **Skill git-commit:** tersedia di `.agents/skills/git-commit` untuk Conventional Commits otomatis (stage, pesan, commit). Gunakan saat commit.
+- **Skill pr / pr-review / pr-triage:** tersedia untuk workflow PR: buat body, review batch, triage label.
+- **Skill taste-design / impeccable:** tersedia untuk audit & perbaikan UI/UX (aksesibilitas, hierarchy, motion, tokens). Gunakan saat review desain.
+- **Skill verification-before-completion:** wajib dipakai sebelum klaim task selesai — jalankan verifikasi (lint, build, test) & konfirmasi output.
+- **Skill systematic-debugging:** wajib dipakai saat bug/test gagal — diagnosis loop sebelum propose fix.
+- **Skill writing-plans:** wajib dipakai sebelum implementasi fitur non-trivial — brainstorming → spec → plan → eksekusi.
 
 ## Alur kerja
 
-- **Kontrol versi:** jangan langsung `git add`/`git commit`. Jangan pernah commit tanpa persetujuan pengguna. Biarkan pengguna meninjau perubahan kode terlebih dahulu.
 - **Standar DevOps untuk commit:** gunakan Conventional Commits `type(scope): deskripsi`. Type: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, `revert`; scope opsional; deskripsi imperatif Bahasa Inggris, huruf kecil, tanpa titik akhir. Contoh: `docs(agents): regroup agent rules`.
 - **Bahasa & standar commit:** deskripsi commit wajib Bahasa Inggris dan mengikuti standar Conventional Commits (DevOps). Jangan gunakan Bahasa Indonesia pada pesan commit.
 - Perlakukan perubahan yang tidak dibuat agen pada sesi ini sebagai perubahan pengguna; jangan revert atau timpa ke versi agen. Jika ragu, tanyakan apakah perubahan itu dari pengguna.
@@ -85,7 +93,6 @@ supabase/
 - Test otomatis belum dikonfigurasi. Sampai Vitest disiapkan, validasi perubahan secara manual via dev server.
 - Saat test ditambahkan (v1.1), jalankan `npm test` dan pastikan suite hijau.
 - Tambah atau perbarui test untuk setiap perubahan kode setelah harness test tersedia.
-- Status QA MVP dicatat di `README.md`: verifikasi statis selesai; QA live owner-side pending. Agen tidak menjalankan SQL live atau memakai kredensial.
 
 - **Branch:** buat branch baru sesuai progress sebelum mulai bekerja.
 - **Format judul:** `[tiket.ku] <short description>` (Bahasa Inggris)

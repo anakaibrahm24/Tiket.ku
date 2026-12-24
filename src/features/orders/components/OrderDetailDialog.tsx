@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import StatusBadge from "@/components/StatusBadge";
 import type { OrderHistoryItem } from "@/features/orders/types/orderHistory.types";
 import type { OrderRecord } from "@/features/orders/types/order.types";
 
@@ -11,10 +12,10 @@ interface OrderDetailDialogProps {
 const formatRupiah = (amount: number): string =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 
-const statusMeta: Record<OrderRecord["status"], { label: string; className: string }> = {
-  pending: { label: "Menunggu Bayar", className: "bg-brand-tint text-brand-deep" },
-  paid: { label: "Selesai", className: "border border-success text-success" },
-  cancelled: { label: "Dibatalkan", className: "border border-danger text-danger" },
+const statusMeta: Record<OrderRecord["status"], { label: string; variant: "pending" | "success" | "error" }> = {
+  pending: { label: "Menunggu Bayar", variant: "pending" },
+  paid: { label: "Selesai", variant: "success" },
+  cancelled: { label: "Dibatalkan", variant: "error" },
 };
 
 const paymentLabels: Record<NonNullable<OrderRecord["paymentMethod"]>, string> = {
@@ -59,7 +60,7 @@ export const OrderDetailDialog = ({ item, onClose }: OrderDetailDialogProps) => 
               type="button"
               onClick={onClose}
               aria-label="Tutup rincian pesanan"
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface transition-colors hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest"
             >
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                 close
@@ -80,11 +81,7 @@ export const OrderDetailDialog = ({ item, onClose }: OrderDetailDialogProps) => 
             <div className="flex items-center justify-between gap-4">
               <dt className="font-body text-body-md text-light-on-surface-variant">Status</dt>
               <dd>
-                <span
-                  className={`inline-flex items-center rounded-full px-3 py-1 font-label text-label-md ${status?.className ?? ""}`}
-                >
-                  {status?.label ?? "-"}
-                </span>
+                {status ? <StatusBadge variant={status.variant}>{status.label}</StatusBadge> : "-"}
               </dd>
             </div>
             <div className="flex items-start justify-between gap-4">

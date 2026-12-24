@@ -1,4 +1,5 @@
-import { cn } from "@/lib/utiils";
+import { cn } from "@/lib/utils";
+import { useId } from "react";
 
 interface RadioOption {
   value: string;
@@ -10,6 +11,7 @@ interface RadioSelectorProps {
   options: RadioOption[];
   value: string;
   onChange: (value: string) => void;
+  name?: string;
   className?: string;
 }
 
@@ -17,44 +19,51 @@ export const RadioSelector = ({
   options,
   value,
   onChange,
+  name,
   className = "",
 }: RadioSelectorProps) => {
+  const generatedName = useId();
+  const groupName = name ?? generatedName;
+
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <fieldset className={cn("flex flex-col gap-3", className)}>
       {options.map((option) => {
         const active = option.value === value;
+        const optionId = `${groupName}-${option.value}`;
         return (
-          <button
+          <label
             key={option.value}
-            type="button"
-            onClick={() => onChange(option.value)}
+            htmlFor={optionId}
             className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+              "flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-colors duration-150 ease-out motion-reduce:transition-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-blue",
               active
                 ? "border-brand-blue bg-brand-tint"
-                : "border-line-soft bg-surface-white hover:border-brand-blue"
+                : "border-light-outline-variant bg-light-surface-bright hover:border-brand-blue"
             )}
           >
-            <span
-              className={cn(
-                "mt-1 h-4 w-4 rounded-full border",
-                active ? "border-brand-blue bg-brand-blue" : "border-ink-300"
-              )}
+            <input
+              id={optionId}
+              type="radio"
+              name={groupName}
+              value={option.value}
+              checked={active}
+              onChange={() => onChange(option.value)}
+              className="mt-1 h-4 w-4 shrink-0 accent-brand-blue"
             />
             <div className="flex flex-col gap-1">
-              <span className="font-label text-label-lg text-ink-900">
+              <span className="font-label text-label-lg text-light-on-surface">
                 {option.label}
               </span>
               {option.description ? (
-                <span className="font-body text-body-md text-ink-600">
+                <span className="font-body text-body-md text-light-on-surface-variant">
                   {option.description}
                 </span>
               ) : null}
             </div>
-          </button>
+          </label>
         );
       })}
-    </div>
+    </fieldset>
   );
 };
 

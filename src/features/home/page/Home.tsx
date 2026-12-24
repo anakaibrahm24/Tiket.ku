@@ -1,37 +1,46 @@
+import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
+import { getEvents } from "@/features/events/service/eventService";
+import type { EventRecord } from "@/features/events/types/event.types";
 import { Button } from "@/components/Button";
 import { CardAction } from "@/components/CardAction";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { Skeleton } from "@/components/Skeleton";
+import { StatusBadge } from "@/components/StatusBadge";
 import { useSession } from "@/hooks/useSession";
 import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-const events = [
-  {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
-  },
-  {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
-  },
-  {
-    category: "Kategori",
-    status: "Status",
-    date: "Tanggal & Waktu",
-    title: "Judul Acara",
-    location: "Lokasi",
-    price: "Rp ---",
-  },
-];
+type StatusVariant = "available" | "low" | "sold-out";
+
+const categoryLabel = (event: EventRecord): string =>
+  event.type === "football" ? "Sepak Bola" : "Konser";
+
+const formatDate = (event: EventRecord): string => {
+  const date = new Date(`${event.eventDate}T${event.eventTime}:00`);
+  const part = new Intl.DateTimeFormat("id-ID", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(date);
+  return `${part} · ${event.eventTime} ${event.timeZone}`;
+};
+
+const formatRupiah = (amount: number): string =>
+  `Rp ${amount.toLocaleString("id-ID")}`;
+
+const minPrice = (event: EventRecord): number =>
+  event.categories.length > 0
+    ? Math.min(...event.categories.map((c) => c.price))
+    : 0;
+
+const statusVariant = (event: EventRecord): StatusVariant => {
+  const quota = event.categories.reduce((s, c) => s + c.quota, 0);
+  const remaining = event.categories.reduce((s, c) => s + c.remaining, 0);
+  if (quota === 0 || remaining === 0) return "sold-out";
+  if (remaining / quota <= 0.2) return "low";
+  return "available";
+};
 
 const venues = [
   {
@@ -60,6 +69,23 @@ const HomePage = () => {
   const navigate = useNavigate();
   const { isLoggedIn, isLoading } = useSession();
 
+  const [events, setEvents] = useState<EventRecord[]>([]);
+  const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+  const [eventsError, setEventsError] = useState<string | null>(null);
+
+  const loadEvents = useCallback(async () => {
+    setIsLoadingEvents(true);
+    setEventsError(null);
+    try {
+      const data = await getEvents();
+      setEvents(data);
+    } catch (err) {
+      setEventsError(err instanceof Error ? err.message : "Gagal memuat acara.");
+    } finally {
+      setIsLoadingEvents(false);
+    }
+  }, []);
+
   const handlePesanTiket = () => {
     if (!isLoggedIn) {
       navigate("/login");
@@ -82,9 +108,16 @@ const HomePage = () => {
     }
   }, [isLoading, isLoggedIn, navigate]);
 
+  useEffect(() => {
+    void loadEvents();
+  }, [loadEvents]);
+
   if (isLoading || isLoggedIn) {
     return null;
   }
+
+  const featured = events.length > 0 ? events[0] : undefined;
+  const gridEvents = events.slice(0, 3);
 
   return (
     <main className="min-h-screen bg-light-surface">
@@ -93,7 +126,7 @@ const HomePage = () => {
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-blue focus:px-4 focus:py-2 focus:text-light-inverse-on-surface">
         Lewati ke konten utama
       </a>
-      <Navbar user={isLoggedIn} />
+      <Navbar />
       <div id="main-content">
         <section className="relative overflow-hidden border-b border-dark-outline-variant bg-light-inverse-surface">
           <div
@@ -143,63 +176,119 @@ const HomePage = () => {
                 <Button
                   type="button"
                   label="Lihat Venue GBK"
-                  variant="glass"
+                  variant="ghost"
                   onClick={() => scrollTo("venue-gbk")}
                 />
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <article className="overflow-hidden rounded-xl border border-dark-outline-variant bg-light-inverse-surface shadow-lg">
-                <div className="relative aspect-16/10 overflow-hidden">
-                  <div
-                    aria-hidden="true"
-                    className="flex h-full w-full items-center justify-center bg-light-surface-container">
-                    <span className="material-symbols-outlined text-5xl text-light-outline">
-                      image
-                    </span>
+              {isLoadingEvents ? (
+                <article className="overflow-hidden rounded-xl border border-dark-outline-variant bg-light-inverse-surface shadow-lg">
+                  <div className="relative aspect-[16/10]">
+                    <Skeleton className="h-full w-full rounded-none" />
                   </div>
-                  <span className="absolute left-3 top-3 rounded-full bg-brand-blue px-3 py-1 font-label text-label-md text-light-inverse-on-surface">
-                    Sorotan Utama
-                  </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-danger px-3 py-1 font-label text-label-md text-light-inverse-on-surface">
-                    Hampir Habis
-                  </span>
-                </div>
-                <div className="flex flex-col gap-3 p-6">
-                  <p className="font-label text-label-md tabular-nums text-brand-sky">
-                    Tanggal & Waktu
-                  </p>
-                  <h2 className="font-title text-headline-md text-light-inverse-on-surface">
-                    Judul Acara
-                  </h2>
-                  <p className="flex items-center gap-1.5 font-body text-body-md text-brand-sky">
-                    <span
-                      className="material-symbols-outlined text-body-lg"
-                      aria-hidden="true">
-                      location_on
-                    </span>
-                    <span>Lokasi</span>
-                  </p>
-                  <div className="mt-1 flex items-center justify-between gap-4 border-t border-light-outline-variant pt-3">
-                    <div className="flex flex-col">
-                      <span className="font-label text-label-md text-brand-sky">
-                        Mulai dari
-                      </span>
-                      <span className="font-mono text-mono-md tabular-nums text-light-inverse-on-surface">
-                        Rp ---
-                      </span>
+                  <div className="flex flex-col gap-3 p-6">
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <div className="mt-1 flex items-center justify-between gap-4 border-t border-light-outline-variant pt-3">
+                      <div className="flex flex-col gap-2">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-28" />
+                      </div>
+                      <Skeleton className="h-9 w-28" />
                     </div>
-                    <Button
-                      type="button"
-                      label="Pilih Kursi"
-                      variant="primary"
-                      size="sm"
-                      onClick={handleLihatJadwal}
+                  </div>
+                </article>
+              ) : eventsError ? (
+                <article
+                  role="alert"
+                  className="flex flex-col gap-4 rounded-xl border border-dark-outline-variant bg-light-inverse-surface p-6 shadow-lg">
+                  <span className="font-label text-label-md text-danger">
+                    Gagal memuat sorotan acara
+                  </span>
+                  <p className="font-body text-body-md text-brand-sky">
+                    {eventsError}
+                  </p>
+                  <Button
+                    type="button"
+                    label="Coba Lagi"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void loadEvents()}
+                  />
+                </article>
+              ) : featured ? (
+                <article className="overflow-hidden rounded-xl border border-dark-outline-variant bg-light-inverse-surface shadow-lg">
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    {featured.imageUrl ? (
+                      <img
+                        src={featured.imageUrl}
+                        alt={featured.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center bg-light-surface-container">
+                        <span className="material-symbols-outlined text-5xl text-light-outline">
+                          image
+                        </span>
+                      </div>
+                    )}
+                    <span className="absolute left-3 top-3 rounded-full bg-brand-blue px-3 py-1 font-label text-label-md text-light-inverse-on-surface">
+                      Sorotan Utama
+                    </span>
+                    <StatusBadge
+                      variant={statusVariant(featured)}
+                      className="absolute right-3 top-3"
                     />
                   </div>
-                </div>
-              </article>
+                  <div className="flex flex-col gap-3 p-6">
+                    <p className="font-label text-label-md tabular-nums text-brand-sky">
+                      {formatDate(featured)}
+                    </p>
+                    <h2 className="font-title text-headline-md text-light-inverse-on-surface">
+                      {featured.title}
+                    </h2>
+                    <p className="flex items-center gap-1.5 font-body text-body-md text-brand-sky">
+                      <span
+                        className="material-symbols-outlined text-body-lg"
+                        aria-hidden="true">
+                        location_on
+                      </span>
+                      <span>{featured.venue}</span>
+                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-4 border-t border-light-outline-variant pt-3">
+                      <div className="flex flex-col">
+                        <span className="font-label text-label-md text-brand-sky">
+                          Mulai dari
+                        </span>
+                        <span className="font-mono text-mono-md tabular-nums text-light-inverse-on-surface">
+                          {formatRupiah(minPrice(featured))}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        label="Pilih Kursi"
+                        variant="primary"
+                        size="sm"
+                        onClick={handleLihatJadwal}
+                      />
+                    </div>
+                  </div>
+                </article>
+              ) : (
+                <article className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-light-inverse-surface p-6 shadow-lg">
+                  <span className="font-label text-label-md text-brand-sky">
+                    Sorotan Utama
+                  </span>
+                  <p className="font-body text-body-md text-brand-sky">
+                    Belum ada acara di agenda GBK. Cek kembali sebentar lagi.
+                  </p>
+                </article>
+              )}
             </div>
           </div>
         </section>
@@ -230,30 +319,76 @@ const HomePage = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-            {events.map((event) => (
-              <CardAction
-                key={event.title}
-                media={
-                  <div
-                    aria-hidden="true"
-                    className="flex h-full w-full items-center justify-center bg-light-surface-container">
-                    <span className="material-symbols-outlined text-4xl text-light-outline">
-                      image
-                    </span>
-                  </div>
-                }
-                category={event.category}
-                status={event.status}
-                date={event.date}
-                title={event.title}
-                location={event.location}
-                price={event.price}
-                actionLabel="Pilih Tiket"
-                onAction={handleLihatJadwal}
-              />
-            ))}
-          </div>
+          {isLoadingEvents ? (
+            <div
+              role="status"
+              className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+              <span className="sr-only">Memuat acara...</span>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <EventCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : eventsError ? (
+            <div
+              role="alert"
+              className="flex flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-10 text-center shadow-sm">
+              <span className="font-label text-label-md text-danger">
+                Gagal memuat acara
+              </span>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                {eventsError}
+              </p>
+              <div className="flex justify-center">
+                <Button
+                  type="button"
+                  label="Coba Lagi"
+                  variant="secondary"
+                  onClick={() => void loadEvents()}
+                />
+              </div>
+            </div>
+          ) : gridEvents.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-12 text-center shadow-sm">
+              <span
+                className="material-symbols-outlined text-headline-lg text-light-outline"
+                aria-hidden="true">
+                event_busy
+              </span>
+              <h2 className="font-headline text-title-lg text-light-on-surface">
+                Belum ada acara
+              </h2>
+              <p className="max-w-md font-body text-body-md text-light-on-surface-variant">
+                Agenda GBK masih kosong. Cek kembali sebentar lagi untuk jadwal
+                terbaru.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+              {gridEvents.map((event) => (
+                <CardAction
+                  key={event.id}
+                  media={
+                    event.imageUrl ? (
+                      <img
+                        src={event.imageUrl}
+                        alt={event.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : undefined
+                  }
+                  category={categoryLabel(event)}
+                  status={statusVariant(event)}
+                  date={formatDate(event)}
+                  title={event.title}
+                  location={event.venue}
+                  price={formatRupiah(minPrice(event))}
+                  actionLabel="Pilih Tiket"
+                  onAction={handleLihatJadwal}
+                  disabled={statusVariant(event) === "sold-out"}
+                />
+              ))}
+            </div>
+          )}
         </section>
 
         <section

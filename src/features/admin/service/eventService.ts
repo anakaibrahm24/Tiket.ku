@@ -1,17 +1,9 @@
-import type { EventRecord } from "@/features/events/types/event.types";
-import { supabase } from "@/lib/supabase";
+import type { EventRecord, EventWithCategories, EventCategoryRecord } from "@/features/events/types/event.types";
+import type { AdminEventInput } from "@/features/admin/schemas/adminSchemas";
 
-interface EventFormData {
-  title: string;
-  subtitle: string;
-  event_date: string;
-  event_time: string;
-  time_zone: string;
-  venue: string;
-  description: string;
-  image_url: string | null;
-  type: "football" | "concert";
-}
+const toDbImageUrl = (v: string) => (v === "" ? null : v);
+import { supabase } from "@/lib/supabase";
+import { mapAdminError } from "./errorMapper";
 
 interface EventRow {
   id: string;
@@ -39,7 +31,29 @@ const mapEvent = (row: EventRow): EventRecord => ({
   description: row.description,
   imageUrl: row.image_url,
   createdAt: row.created_at,
-  categories: [], // admin page may not need categories initially
+  categories: [],
+});
+
+interface CategoryRow {
+  id: string;
+  event_id: string;
+  name: string;
+  gate?: string;
+  price: number;
+  quota: number;
+  sold: number;
+  created_at: string;
+}
+
+const mapCategory = (row: CategoryRow): EventCategoryRecord => ({
+  id: row.id,
+  eventId: row.event_id,
+  name: row.name,
+  gate: row.gate ?? "",
+  price: row.price,
+  quota: row.quota,
+  sold: row.sold,
+  remaining: row.quota - row.sold,
 });
 
 export const adminEventService = {
@@ -49,59 +63,74 @@ export const adminEventService = {
       .select("*")
       .order("event_date", { ascending: true })
       .order("event_time", { ascending: true });
-
-    if (error) throw error;
+    if (error) throw new Error(mapAdminError(error));
     return (data as EventRow[]).map(mapEvent);
   },
 
-  async createEvent(data: EventFormData): Promise<EventRecord> {
+  async createEvent(input: AdminEventInput): Promise<EventRecord> {
     const { data, error } = await supabase
       .from("events")
-      .insert([
-        {
-          type: data.type,
-          title: data.title,
-          subtitle: data.subtitle,
-          event_date: data.event_date,
-          event_time: data.event_time,
-          time_zone: data.time_zone,
-          venue: data.venue,
-          description: data.description,
-          image_url: data.image_url,
-        },
-      ])
+      .insert({
+        title: input.title,
+        subtitle: input.subtitle,
+        event_date: input.eventDate,
+        event_time: input.eventTime,
+        time_zone: input.timeZone,
+        venue: input.venue,
+        description: input.description,
+        image_url: toDbImageUrl(input.imageUrl),
+        type: input.type,
+      })
       .select()
       .single();
-
-    if (error) throw error;
+    if (error) throw new Error(mapAdminError(error));
     return mapEvent(data as EventRow);
   },
 
-  async updateEvent(id: string, data: EventFormData): Promise<EventRecord> {
+  async updateEvent(id: string, input: AdminEventInput): Promise<EventRecord> {
     const { data, error } = await supabase
       .from("events")
       .update({
-        type: data.type,
-        title: data.title,
-        subtitle: data.subtitle,
-        event_date: data.event_date,
-        event_time: data.event_time,
-        time_zone: data.time_zone,
-        venue: data.venue,
-        description: data.description,
-        image_url: data.image_url,
+        title: input.title,
+        subtitle: input.subtitle,
+        event_date: input.eventDate,
+        event_time: input.eventTime,
+        time_zone: input.timeZone,
+        venue: input.venue,
+        description: input.description,
+        image_url: toDbImageUrl(input.imageUrl),
+        type: input.type,
       })
       .eq("id", id)
       .select()
       .single();
-
-    if (error) throw error;
+    if (error) throw new Error(mapAdminError(error));
     return mapEvent(data as EventRow);
   },
 
   async deleteEvent(id: string): Promise<void> {
     const { error } = await supabase.from("events").delete().eq("id", id);
+    if (error) throw new Error(mapAdminError(error));
+  },
 
-    if (error) throw error;
+  async getEventById(id: string): Promise<EventWithCategories> {
+    const { data: eventData, error: eventError } = await supabase
+      .from("events")
+      .select("*")
+      .eq("id", id)
+      .single();
+    if (eventError) throw new Error(mapAdminError(eventError));
+
+    const { data: catData, error: catError } = await supabase
+      .from("ticket_categories")
+      .select("*")
+      .eq("event_id", id)
+      .order("price", { ascending: false });
+    if (catError) throw new Error(mapAdminError(catError));
+
+    return {
+      ...mapEvent(eventData as EventRow),
+      categories: (catData as CategoryRow[]).map(mapCategory),
+    };
   },
 };
