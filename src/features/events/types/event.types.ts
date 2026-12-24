@@ -46,5 +46,6 @@ export interface OrderTicket {
   id: string;
   orderId: string;
   qrCode: string;
+  qrToken: string;
   issuedAt: string;
 }

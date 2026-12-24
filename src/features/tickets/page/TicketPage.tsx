@@ -68,7 +68,7 @@ const TicketPage = () => {
           return;
         }
 
-        const qrDataUrl = await QRCode.toDataURL(ticket.qrCode, { width: 256, margin: 1 });
+        const qrDataUrl = await QRCode.toDataURL(ticket.qrToken, { width: 256, margin: 1 });
         if (active) setView({ order, event, ticket, qrDataUrl });
       } catch (caught) {
         if (active) setError(caught instanceof Error ? caught.message : "Gagal memuat e-ticket.");

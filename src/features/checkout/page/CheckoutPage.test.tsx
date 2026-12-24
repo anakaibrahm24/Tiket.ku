@@ -104,7 +104,7 @@ describe("CheckoutPage state machine", async () => {
     expect(screen.queryByRole("button", { name: /Bayar Rp/ })).not.toBeInTheDocument();
   });
 
-  it("counts down to 0 then shows Pembayaran berhasil + Lihat E-Tiket", async () => {
+  it("does not auto-success after countdown reaches 0 — user must click Lihat E-Tiket", async () => {
     await renderPage();
     fillForm();
 
@@ -112,15 +112,12 @@ describe("CheckoutPage state machine", async () => {
       fireEvent.click(screen.getByRole("button", { name: /Bayar Rp/ }));
     });
 
-    for (let i = 0; i < 4; i++) await tickSecond();
-    expect(screen.getByText(/waktu tersisa 1 detik/)).toBeInTheDocument();
-
-    await tickSecond();
+    for (let i = 0; i < 5; i++) await tickSecond();
     await act(async () => {});
 
-    expect(screen.getByText(/Pembayaran berhasil!/)).toBeInTheDocument();
+    expect(screen.getByText(/Menunggu konfirmasi pembayaran · waktu tersisa 0 detik/)).toBeInTheDocument();
+    expect(screen.queryByText(/Pembayaran berhasil!/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Lihat E-Tiket/ })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Nama Lengkap/i)).toBeDisabled();
   });
 
   it("calls completePayment when Lihat E-Tiket is clicked and does not create a new order", async () => {

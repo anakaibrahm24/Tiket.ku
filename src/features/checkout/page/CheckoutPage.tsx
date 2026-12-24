@@ -23,19 +23,10 @@ const PAYMENT_OPTIONS: Array<{ label: string; value: CheckoutPaymentMethod }> = 
   { label: "Kartu Debit / Kredit", value: "card" },
 ];
 
+// PAYMENT_CONFIRMATION_SECONDS: hitungan mundur UI saat menunggu konfirmasi dari server.
+// Tidak memicu auto-success — konfirmasi hanya melalui completePayment (server).
 const PAYMENT_CONFIRMATION_SECONDS = 5;
 
-const generateDummyVa = (orderId: string) => {
-  let hash = 0;
-  for (const char of orderId) hash = (hash * 31 + char.charCodeAt(0)) % 100000;
-  return String(8001 + (hash % 9000)).padStart(8, "0");
-};
-
-const generateDummyCard = (orderId: string) => {
-  let hash = 0;
-  for (const char of orderId) hash = (hash * 31 + char.charCodeAt(0)) % 10000;
-  return `•••• •••• •••• ${String(1000 + (hash % 9000)).padStart(4, "0")}`;
-};
 
 const PaymentWaitingPanel = ({
   method,
@@ -49,17 +40,11 @@ const PaymentWaitingPanel = ({
   <div className="flex flex-col items-center gap-4 text-center">
     {method === "qris" ? (
       <QRDummy orderId={orderId} />
-    ) : method === "va" ? (
-      <div className="flex flex-col items-center gap-1">
-        <span className="font-label text-label-md text-light-on-surface-variant">Nomor Virtual Account</span>
-        <span className="font-mono text-mono-lg tracking-widest text-brand-deep">{generateDummyVa(orderId)}</span>
-        <span className="font-body text-body-sm text-light-on-surface-variant">Transfer ke nomor ini untuk menyelesaikan pembayaran</span>
-      </div>
     ) : (
       <div className="flex flex-col items-center gap-1">
-        <span className="font-label text-label-md text-light-on-surface-variant">Kartu yang akan diproses</span>
-        <span className="font-mono text-mono-lg tracking-widest text-brand-deep">{generateDummyCard(orderId)}</span>
-        <span className="font-body text-body-sm text-light-on-surface-variant">Data kartu uji coba, tidak disimpan</span>
+        <span className="font-label text-label-md text-light-on-surface-variant">Nomor Virtual Account</span>
+        <span className="font-mono text-mono-lg tracking-widest text-brand-deep">Masukkan nomor VA</span>
+        <span className="font-body text-body-sm text-light-on-surface-variant">Transfer ke nomor ini untuk menyelesaikan pembayaran</span>
       </div>
     )}
     <p className="font-label text-label-md text-light-on-surface-variant">
@@ -155,13 +140,11 @@ const CheckoutPage = () => {
     };
   }, [eventId, categoryId, qty, setValue]);
 
-  // Hitung mundur sebelum konfirmasi pembayaran dianggap berhasil.
+  // Timer countdown (hanya indikator visual, tidak auto-success — F4).
+  // Konfirmasi pembayaran hanya datang dari server (completePayment).
   useEffect(() => {
     if (paymentStatus !== "paying") return;
-    if (secondsLeft <= 0) {
-      setPaymentStatus("success");
-      return;
-    }
+    if (secondsLeft <= 0) return;
     const timer = setTimeout(() => setSecondsLeft((prev) => prev - 1), 1000);
     return () => clearTimeout(timer);
   }, [paymentStatus, secondsLeft]);
@@ -452,11 +435,22 @@ const CheckoutPage = () => {
                   )}
                 </>
               ) : paymentStatus === "paying" ? (
-                <PaymentWaitingPanel
-                  method={orderMethod ?? paymentMethod}
-                  orderId={orderId ?? ""}
-                  secondsLeft={secondsLeft}
-                />
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <PaymentWaitingPanel
+                    method={orderMethod ?? paymentMethod}
+                    orderId={orderId ?? ""}
+                    secondsLeft={secondsLeft}
+                  />
+                  {secondsLeft <= 0 ? (
+                    <Button
+                      type="button"
+                      onClick={completeCurrentPayment}
+                      className="w-full bg-brand-blue text-light-on-primary hover:bg-brand-deep"
+                    >
+                      Lihat E-Tiket
+                    </Button>
+                  ) : null}
+                </div>
               ) : (
                 <div className="flex flex-col items-center gap-3 text-center">
                   <p className="font-body text-body-lg text-brand-deep">Pembayaran berhasil!</p>
