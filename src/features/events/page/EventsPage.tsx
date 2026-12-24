@@ -6,6 +6,7 @@ import Alerts from "@/components/Alerts";
 import Button from "@/components/Button";
 import Navbar from "@/components/Navbar";
 
+import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { getEvents } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 
@@ -214,12 +215,13 @@ const EventsPage = () => {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            role="status"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <span className="sr-only">Memuat acara...</span>
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-72 animate-pulse rounded-xl border border-light-outline-variant bg-light-surface-container"
-              />
+              <EventCardSkeleton key={i} />
             ))}
           </div>
         ) : error ? (
