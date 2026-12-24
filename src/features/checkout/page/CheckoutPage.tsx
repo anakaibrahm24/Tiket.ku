@@ -20,6 +20,7 @@ const PAYMENT_OPTIONS: Array<{ label: string; value: CheckoutPaymentMethod }> = 
   { label: "QRIS Instan", value: "qris" },
   { label: "Transfer Virtual Account", value: "va" },
   { label: "Kartu Debit / Kredit", value: "card" },
+  { label: "Transfer Bank", value: "bank" },
 ];
 
 const formatRupiah = (amount: number) =>
@@ -330,6 +331,23 @@ const CheckoutPage = () => {
                       className="border-light-outline-variant bg-light-surface-container-lowest font-mono text-light-on-surface"
                       {...register("cardCvv")}
                     />
+                  </div>
+                ) : null}
+
+                {paymentMethod === "bank" ? (
+                  <div className="flex flex-col gap-1.5 pt-1">
+                    <label htmlFor="bank-choice" className="font-label text-label-md text-light-on-surface-variant">
+                      Pilih Bank
+                    </label>
+                    <select
+                      id="bank-choice"
+                      className="h-10 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-md text-light-on-surface focus:border-brand-blue focus:ring-1 focus:ring-brand-blue"
+                    >
+                      <option value="BCA">BCA</option>
+                      <option value="Mandiri">Mandiri</option>
+                      <option value="BNI">BNI</option>
+                      <option value="BRI">BRI</option>
+                    </select>
                   </div>
                 ) : null}
               </div>

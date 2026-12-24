@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export type CheckoutPaymentMethod = "qris" | "va" | "card";
+export type CheckoutPaymentMethod = "qris" | "va" | "card" | "bank";
 
 interface PaymentMethodsProps {
   label: string;
