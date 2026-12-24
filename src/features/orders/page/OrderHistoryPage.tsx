@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import Button from "@/components/Button";
-import LoadingState from "@/components/LoadingState";
 import Navbar from "@/components/Navbar";
 import { useOrderHistory } from "@/features/orders/hooks/useOrderHistory";
 import OrderDetailDialog from "@/features/orders/components/OrderDetailDialog";
 import OrderHistoryCard from "@/features/orders/components/OrderHistoryCard";
+import OrderHistorySkeleton from "@/features/orders/components/OrderHistorySkeleton";
 import type { OrderHistoryItem, OrderHistoryStatusFilter } from "@/features/orders/types/orderHistory.types";
 import type { OrderRecord } from "@/features/orders/types/order.types";
 import { useSession } from "@/hooks/useSession";
@@ -29,7 +29,10 @@ const OrderHistoryPage = () => {
     return (
       <main className="min-h-screen bg-light-surface text-light-on-surface">
         <Navbar />
-        <LoadingState overlay message="Memuat riwayat pesanan..." />
+        <div role="status">
+          <span className="sr-only">Memuat riwayat pesanan...</span>
+          <OrderHistorySkeleton />
+        </div>
       </main>
     );
   }
