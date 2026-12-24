@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import Button from "@/components/Button";
-import LoadingState from "@/components/LoadingState";
 
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { getOrderById } from "@/features/orders/service/orderService";
 import type { OrderRecord } from "@/features/orders/types/order.types";
 import { getTicketByOrderId } from "@/features/tickets/service/ticketService";
+import { TicketSkeleton } from "@/features/tickets/components/TicketSkeleton";
 import type { OrderTicket } from "@/features/events/types/event.types";
 import Navbar from "@/components/Navbar";
 
@@ -77,7 +77,13 @@ const TicketPage = () => {
     return (
       <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface print:bg-white print:px-0 print:py-0">
         <Navbar />
-        <LoadingState overlay message="Memuat e-ticket..." />
+        <div
+          role="status"
+          className="mx-auto flex max-w-3xl flex-col gap-6 print:max-w-none"
+        >
+          <span className="sr-only">Memuat e-ticket...</span>
+          <TicketSkeleton />
+        </div>
       </main>
     );
   }
