@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Button from "@/components/Button";
-import LoadingState from "@/components/LoadingState";
 import InputField from "@/components/InputField";
 import { getSession } from "@/features/auth/service/authService";
 import { useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
 
+import { CheckoutSkeleton } from "@/features/checkout/components/CheckoutSkeleton";
 import { getEventById } from "@/features/events/service/eventService";
 import type { EventRecord } from "@/features/events/types/event.types";
 import { completePayment, createOrder } from "@/features/orders/service/orderService";
@@ -135,9 +135,12 @@ const CheckoutPage = () => {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-light-surface px-6 py-10 text-light-on-surface">
+      <main className="min-h-screen bg-light-surface text-light-on-surface">
         <Navbar />
-        <LoadingState overlay message="Memuat checkout..." />
+        <div role="status">
+          <span className="sr-only">Memuat checkout...</span>
+          <CheckoutSkeleton />
+        </div>
       </main>
     );
   }
